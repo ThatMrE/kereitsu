@@ -5,7 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kereitsu — start a mastermind circle</title>
 <meta name="description" content="Start a mastermind circle: find the hour you all share, pick a rhythm, send the invite.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕸️</text></svg>">
+<link rel="canonical" href="https://kereitsu.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kereitsu">
+<meta property="og:url" content="https://kereitsu.org/">
+<meta property="og:title" content="Kereitsu — start a mastermind circle">
+<meta property="og:description" content="Start a mastermind circle: find the hour you all share, pick a rhythm, send the invite.">
+<meta property="og:image" content="https://kereitsu.org/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kereitsu — start a mastermind circle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kereitsu — start a mastermind circle">
+<meta name="twitter:description" content="Start a mastermind circle: find the hour you all share, pick a rhythm, send the invite.">
+<meta name="twitter:image" content="https://kereitsu.org/assets/og.png">
+<meta name="twitter:image:alt" content="Kereitsu — start a mastermind circle">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
@@ -13,7 +28,7 @@
 
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a class="brand" href="#top"><span class="brand-mark">🕸️</span> Kereitsu</a>
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">🕸️</span> Kereitsu</a>
     <nav class="topnav">
       <a href="#what">The idea</a>
       <a href="#how">How it works</a>
@@ -400,8 +415,8 @@
         <h3>Take it with you</h3>
         <div class="invite-actions">
           <button type="button" class="btn btn-primary" id="download-ics" disabled>Download .ics</button>
-          <a class="btn btn-ghost" id="google-link" href="#" target="_blank" rel="noopener" aria-disabled="true">Add to Google Calendar</a>
-          <a class="btn btn-ghost" id="email-link" href="#" aria-disabled="true">Email the circle</a>
+          <a class="btn btn-ghost" id="google-link" target="_blank" rel="noopener noreferrer" aria-disabled="true">Add to Google Calendar</a>
+          <a class="btn btn-ghost" id="email-link" aria-disabled="true">Email the circle</a>
           <button type="button" class="btn btn-ghost" id="copy-summary" disabled>Copy summary</button>
         </div>
         <p class="form-status" id="invite-status" role="status"></p>
@@ -485,7 +500,7 @@
 
 <footer class="footer">
   <div class="wrap footer-inner">
-    <p><span class="brand-mark">🕸️</span> <strong>Kereitsu</strong> — networks of people who build things.</p>
+    <p><span class="brand-mark" aria-hidden="true">🕸️</span> <strong>Kereitsu</strong> — networks of people who build things.</p>
     <p class="muted small">
       It all stays in your browser.
       <button type="button" class="linklike" id="reset-all">Reset all data</button>

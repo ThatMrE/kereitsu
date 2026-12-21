@@ -1,0 +1,12 @@
+# Security headers for every response.
+# No [build] or [[redirects]] here, so existing Netlify publish and redirect
+# settings (including the www → apex redirect) stay as they are.
+
+[[headers]]
+  for = "/*"
+
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

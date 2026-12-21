@@ -1,5 +1,7 @@
 # Kereitsu
 
+Live at [kereitsu.org](https://kereitsu.org).
+
 A static site for starting and scheduling a mastermind circle. It covers the
 whole path from "we should do this" to a recurring event in everyone's
 calendar:
@@ -17,14 +19,18 @@ calendar:
 
 ## Running it
 
-There is no build step and no dependencies. Open `index.html`, or serve the
-directory:
+There is no build step and no dependencies. From this directory:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-It also works as-is on GitHub Pages or any static host.
+Then open [http://localhost:8000](http://localhost:8000). Opening `index.html`
+directly in a browser works too.
+
+The same files deploy as-is to Netlify, GitHub Pages, or any static host.
+`netlify.toml` only sets security headers. It does not change the publish
+directory or any redirects.
 
 ## How it works without a server
 
@@ -77,6 +83,9 @@ would do.
 
 ```
 index.html              markup for every section
+favicon.svg             tab icon
+netlify.toml            security headers
+assets/og.png           social share image
 assets/css/styles.css   all styling
 assets/js/time.js       timezone maths, week slots, bitsets
 assets/js/group.js      group state, share links, overlap ranking
@@ -86,3 +95,5 @@ assets/js/app.js        UI wiring
 
 The three logic modules have no DOM dependencies and attach to `window`, so
 they can be exercised directly in Node with a small shim.
+
+Released under the [MIT license](LICENSE).
