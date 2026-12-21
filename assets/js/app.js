@@ -110,6 +110,16 @@
     }
   }
 
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function scrollToSection(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }
+
   function copyText(value) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(value);
@@ -268,6 +278,9 @@
       var time = document.createElement('div');
       time.className = 'grid-time' + (isHour ? '' : ' minor');
       time.textContent = T.formatSlotTime(minute, state.prefs.use12h);
+      // Half-hour labels are painted at opacity 0. Keep them for alignment,
+      // but don't announce invisible text.
+      if (!isHour) time.setAttribute('aria-hidden', 'true');
       frag.appendChild(time);
 
       for (var day = 0; day < T.DAYS; day++) {
@@ -1017,7 +1030,7 @@
       if (mine) {
         status(els.signupStatus, 'Welcome back, ' + (mine.name || 'you') +
           '. Your answers are loaded — change what you need and send your link back.');
-        document.getElementById('availability').scrollIntoView({ behavior: 'smooth' });
+        scrollToSection('availability');
       }
       return;
     }
@@ -1028,7 +1041,7 @@
     var added = addMemberFromToken(token);
     if (added) {
       status(els.addStatus, (added.name || 'A member') + ' joined from a shared link.');
-      document.getElementById('schedule').scrollIntoView({ behavior: 'smooth' });
+      scrollToSection('schedule');
     }
   }
 
