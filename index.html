@@ -28,25 +28,16 @@
 
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">🕸️</span> Kereitsu</a>
-    <nav class="topnav">
-      <a href="#what">The idea</a>
-      <a href="#how">How it works</a>
-      <a href="#questions">The session</a>
-      <a href="#join">Join</a>
-      <a href="#availability">Availability</a>
-      <a href="#schedule">Schedule</a>
-      <a href="#invite">Invite</a>
-      <a href="#faq">FAQ</a>
-    </nav>
+    <span class="brand"><span class="brand-mark" aria-hidden="true">🕸️</span> Kereitsu</span>
+    <button type="button" class="btn-plain" id="open-sheet" aria-haspopup="dialog">How it works</button>
   </div>
+  <div class="progress"><span class="progress-bar" id="progress-bar"></span></div>
 </header>
 
-<main id="main">
+<main id="main" class="flow">
 
-<!-- ───────────────────────── hero ───────────────────────── -->
-<section class="hero" id="top">
-  <div class="wrap">
+<section class="step is-active" id="step-start" data-step="start" data-label="Start">
+  <div class="wrap step-inner start-inner">
     <p class="eyebrow">Mastermind circles</p>
     <h1>The strongest structures are<br><em>woven</em>, not built alone.</h1>
     <p class="lede">
@@ -66,96 +57,329 @@
   </div>
 </section>
 
-<!-- ───────────────────── what is a keiretsu ───────────────────── -->
-<section class="section" id="what">
-  <div class="wrap">
-    <p class="section-tag">01 — The idea</p>
-    <h2>What is a keiretsu?</h2>
-    <div class="two-col">
-      <div class="prose">
-        <p>
-          A <strong>keiretsu</strong> (系列) is a Japanese business network. After the war,
-          independent firms tied themselves to each other — shared banks, crossed shareholdings,
-          and a standing meeting that ran on the same day every month for decades.
-        </p>
-        <p>
-          They gave up some speed for something you can't buy: people who pick up the phone, and
-          who are still there in a bad year. The real thing had real flaws. The instinct still
-          travels, and it's the one this site is built on.
+<section class="step" id="step-you" data-step="you" data-label="You" hidden>
+  <div class="wrap step-inner">
+    <p class="step-tag">Step 1 of 5</p>
+    <h2>Who are you?</h2>
+    <p class="step-lede">Your name and timezone, and the one question the circle ever asks. It stays in this browser until you share a link.</p>
+    <form class="panel form" id="signup-form" novalidate>
+      <div class="field-grid">
+        <label class="field">
+          <span class="label">Your name <em>required</em></span>
+          <input type="text" id="f-name" name="name" autocomplete="name" placeholder="Ada Lovelace" required>
+        </label>
+        <label class="field">
+          <span class="label">Email <em>for the calendar invite</em></span>
+          <input type="email" id="f-email" name="email" autocomplete="email" placeholder="ada@example.com">
+        </label>
+        <label class="field">
+          <span class="label">Timezone</span>
+          <select id="f-tz" name="tz"></select>
+          <span class="hint" id="tz-hint"></span>
+        </label>
+        <label class="field">
+          <span class="label">What you're building</span>
+          <input type="text" id="f-focus" name="focus" placeholder="Seed-stage climate hardware">
+        </label>
+        <label class="field field-wide">
+          <span class="label">What are you struggling with right now? <em>the only question</em></span>
+          <textarea id="f-ask" name="ask" rows="3" placeholder="Hiring my first salesperson without becoming a sales manager."></textarea>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save my profile</button>
+        <p class="form-status" id="signup-status" role="status"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="step" id="step-week" data-step="week" data-label="Your week" hidden>
+  <div class="wrap step-inner">
+    <p class="step-tag">Step 2 of 5</p>
+    <h2>When are you free?</h2>
+    <p class="step-lede">Drop in a calendar export and it fills itself in, or drag across the grid. Shown in <strong id="grid-tz-label">your local time</strong>.</p>
+    <div class="panel import-panel">
+      <div class="import-head">
+        <h3>Add your calendar</h3>
+        <p class="muted">
+          The fastest way to fill the grid in. Read in this tab — never uploaded, and all
+          anyone else sees is which half-hours you're free.
         </p>
       </div>
-      <aside class="callout">
-        <h3>What we borrow from it</h3>
-        <dl class="principles">
-          <dt>Show up for each other</dt>
-          <dd>Nobody keeps a ledger. Everybody keeps count.</dd>
-          <dt>Keep the rhythm</dt>
-          <dd>It happens whether or not anyone feels like it.</dd>
-          <dt>Stay small</dt>
-          <dd>Five people at most. Any more and it stops being a circle.</dd>
-          <dt>Think in years</dt>
-          <dd>The compounding is the point.</dd>
-        </dl>
-      </aside>
-    </div>
 
-    <div class="card-row">
-      <article class="card">
-        <h3>What a mastermind is</h3>
-        <p>
-          Peers who meet on a fixed schedule to work on each other's real problems. Two people
-          answer the question. The rest ask more questions before they give any advice.
+      <div class="import-controls">
+        <label class="field">
+          <span class="label">Calendar file</span>
+          <input type="file" id="cal-file" accept=".ics,text/calendar">
+        </label>
+
+        <details class="more">
+        <summary>Where do I get one? And settings</summary>
+        <p class="hint">
+          Google Calendar: Settings &rarr; Import &amp; export &rarr; Export.
+          Apple Calendar: File &rarr; Export. Outlook: File &rarr; Save Calendar.
         </p>
-      </article>
-      <article class="card">
-        <h3>What kills them</h3>
-        <p>
-          Not the idea — the reply-all thread about Tuesdays. Settle the hour once and the
-          circle lives long enough to be worth something.
+        <div class="field-grid import-opts">
+          <label class="field">
+            <span class="label">Weeks to read</span>
+            <select id="cal-weeks">
+              <option value="2">Next 2 weeks</option>
+              <option value="4" selected>Next 4 weeks</option>
+              <option value="8">Next 8 weeks</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Earliest</span>
+            <select id="cal-start"></select>
+          </label>
+          <label class="field">
+            <span class="label">Latest</span>
+            <select id="cal-end"></select>
+          </label>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="cal-allday">
+          <span>Count all-day events as busy</span>
+        </label>
+        <p class="hint">
+          A half-hour you're free in most weeks is marked free, one you're often busy in is
+          <em>at a push</em>, and one you're usually busy in is left blank.
         </p>
-      </article>
-      <article class="card">
-        <h3>What good looks like</h3>
-        <p>
-          Five people, thirty minutes, same slot for years. One question, asked every time, and
-          a rule that you answer it with the thing you'd rather not say out loud.
-        </p>
-      </article>
+        </details>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="cal-clear">Clear imported times</button>
+        <p class="form-status" id="cal-status" role="status"></p>
+      </div>
+
+      <p class="muted import-note">
+        Paint over anything it gets wrong on the grid.
+      </p>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <div class="toolbar-group paint-modes" role="group" aria-label="What you're marking">
+          <span class="toolbar-label">Marking</span>
+          <button type="button" class="chip chip-paint" data-paint="free" aria-pressed="true">Free</button>
+          <button type="button" class="chip chip-paint chip-maybe" data-paint="maybe" aria-pressed="false">At a push</button>
+        </div>
+        <div class="toolbar-group" role="group" aria-label="Quick fills">
+          <button type="button" class="chip" data-fill="weekday-morning">Weekday mornings</button>
+          <button type="button" class="chip" data-fill="weekday-lunch">Weekday middays</button>
+          <button type="button" class="chip" data-fill="weekday-evening">Weekday evenings</button>
+          <button type="button" class="chip" data-fill="weekend">Weekends</button>
+          <button type="button" class="chip chip-danger" data-fill="clear">Clear all</button>
+        </div>
+        <div class="toolbar-group">
+          <label class="switch"><input type="checkbox" id="show-all-hours"> <span>Show all 24 hours</span></label>
+          <label class="switch"><input type="checkbox" id="use-12h"> <span>12-hour clock</span></label>
+        </div>
+      </div>
+
+      <div class="grid-scroll">
+        <div class="grid" id="my-grid" aria-label="Your weekly availability"></div>
+      </div>
+
+      <p class="grid-summary" id="my-summary" role="status"></p>
     </div>
   </div>
 </section>
 
-<!-- ───────────────────────── how ───────────────────────── -->
-<section class="section section-alt" id="how">
-  <div class="wrap">
-    <p class="section-tag">02 — How it works</p>
-    <h2>Four steps, one afternoon</h2>
-    <ol class="steps">
-      <li>
-        <span class="step-num">1</span>
-        <h3>Sign up</h3>
-        <p>Your name, your timezone, and the one question. Add your calendar if you'd rather not paint a grid.</p>
-      </li>
-      <li>
-        <span class="step-num">2</span>
-        <h3>Check your week</h3>
-        <p>The import fills the grid in. Drag over anything it got wrong.</p>
-      </li>
-      <li>
-        <span class="step-num">3</span>
-        <h3>Share your link</h3>
-        <p>Send it to whoever's organising. Up to five people, including them.</p>
-      </li>
-      <li>
-        <span class="step-num">4</span>
-        <h3>Let the agent decide</h3>
-        <p>It reads all five schedules, picks the half-hour, and says weekly or monthly.</p>
-      </li>
-    </ol>
+<section class="step" id="step-circle" data-step="circle" data-label="Circle" hidden>
+  <div class="wrap step-inner">
+    <p class="step-tag">Step 3 of 5</p>
+    <h2>Who else is in?</h2>
+    <p class="step-lede">Send your link, then add theirs as it comes back. Five people including you — that is the format, not a number we picked at random.</p>
+    <div class="panel share-panel">
+      <h3>Your share link</h3>
+      <p class="muted">
+        Your name, timezone and free hours. Nothing else, and nothing to a server.
+      </p>
+      <div class="share-row">
+        <input type="text" id="share-link" readonly aria-label="Your share link" placeholder="Save your profile to generate a link">
+        <button type="button" class="btn btn-primary" id="copy-link">Copy</button>
+      </div>
+      <p class="form-status" id="share-status" role="status"></p>
+    </div>
+    <div class="panel">
+      <div class="field-grid">
+        <label class="field">
+          <span class="label">Circle name</span>
+          <input type="text" id="g-name" placeholder="Thursday Founders Circle">
+        </label>
+        <label class="field field-wide">
+          <span class="label">Add a member from their link</span>
+          <div class="share-row">
+            <input type="text" id="member-token" placeholder="Paste a share link here">
+            <button type="button" class="btn btn-primary" id="add-member">Add</button>
+          </div>
+          <span class="hint" id="add-status"></span>
+        </label>
+        <div class="field field-wide">
+          <span class="label">Or note down someone you're waiting on</span>
+          <div class="share-row">
+            <input type="text" id="invitee-name" placeholder="Name" aria-label="Name">
+            <input type="email" id="invitee-email" placeholder="Email" aria-label="Email">
+            <button type="button" class="btn btn-ghost" id="add-invitee">Add</button>
+          </div>
+          <span class="hint" id="invitee-status"></span>
+        </div>
+      </div>
+
+      <p class="response-summary" id="response-summary" role="status"></p>
+      <div class="members" id="members"></div>
+      <button type="button" class="btn btn-ghost chase-btn" id="chase-waiting" hidden></button>
+      <p class="hint" id="capacity-hint"></p>
+    </div>
+    <div class="panel">
+      <h3>Send everyone their link</h3>
+      <p class="muted">
+        Each person gets a link back to their own answers. Your mail app opens one at a time.
+      </p>
+      <div class="send-row">
+        <button type="button" class="btn btn-primary" id="mail-next" disabled>Email everyone their link</button>
+        <p class="form-status" id="mail-status" role="status"></p>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ───────────────────── questions ───────────────────── -->
+<section class="step" id="step-time" data-step="time" data-label="The time" hidden>
+  <div class="wrap step-inner">
+    <p class="step-tag">Step 4 of 5</p>
+    <h2>When do you meet?</h2>
+    <p class="step-lede">Let the agent read every schedule and commit to one half-hour, or pick it yourself from the overlap.</p>
+    <div class="panel agent-panel" id="agent">
+      <div class="agent-head">
+        <h3>Let the agent pick the time</h3>
+        <p class="muted">
+          It reads every schedule, finds the half-hours you can all make, and says whether this
+          group can hold a weekly slot or should meet monthly. Thirty minutes either way.
+        </p>
+      </div>
+      <div class="send-row">
+        <button type="button" class="btn btn-primary" id="agent-run" disabled>Check the schedules</button>
+        <p class="form-status" id="agent-status" role="status"></p>
+      </div>
+      <div class="agent-result" id="agent-result" hidden></div>
+    </div>
+    <div class="panel">
+      <h3>Best windows</h3>
+      <p class="muted" id="windows-note"></p>
+      <div class="windows" id="windows"></div>
+    </div>
+    <div class="panel">
+      <h3>Where the week overlaps</h3>
+      <p class="muted">
+        Everyone's week at once, in <strong id="overlap-tz-label">your timezone</strong>.
+        Darker is more people free, amber is someone stretching. Tap a block to pick it.
+      </p>
+      <div class="grid-scroll">
+        <div class="grid grid-read" id="overlap-grid" aria-label="Group availability overlap"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="readout" id="readout"></div>
+    </div>
+    <div class="panel" id="cadence">
+      <h3>Rhythm</h3>
+      <div class="cadence-options" role="radiogroup" aria-label="Meeting cadence">
+        <label class="cadence">
+          <input type="radio" name="cadence" value="weekly" checked>
+          <span class="cadence-body">
+            <strong>Weekly</strong>
+            <span>Most momentum. Good for a new circle.</span>
+          </span>
+        </label>
+        <label class="cadence">
+          <input type="radio" name="cadence" value="biweekly">
+          <span class="cadence-body">
+            <strong>Fortnightly</strong>
+            <span>The sweet spot. Time to act between sessions.</span>
+          </span>
+        </label>
+        <label class="cadence">
+          <input type="radio" name="cadence" value="monthly">
+          <span class="cadence-body">
+            <strong>Monthly</strong>
+            <span>Same weekday each month. Lasts for years.</span>
+          </span>
+        </label>
+      </div>
+      <div class="field-grid">
+        <label class="field">
+          <span class="label">Session length</span>
+          <select id="g-duration">
+            <option value="30" selected>30 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60">60 minutes</option>
+            <option value="90">90 minutes</option>
+            <option value="120">2 hours</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">First session on or after</span>
+          <input type="date" id="g-start">
+        </label>
+        <label class="field field-wide">
+          <span class="label">Where</span>
+          <input type="text" id="g-location" placeholder="https://meet.example.com/circle">
+        </label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="step-invite" data-step="invite" data-label="Invite" hidden>
+  <div class="wrap step-inner">
+    <p class="step-tag">Step 5 of 5</p>
+    <h2>Send the invite</h2>
+    <p class="step-lede">A recurring event, pinned to your timezone so it holds through the clock change.</p>
+    <div class="invite-layout">
+      <div class="panel invite-preview" id="invite-preview"></div>
+      <div class="panel">
+        <h3>Take it with you</h3>
+        <div class="invite-actions">
+          <button type="button" class="btn btn-primary" id="download-ics" disabled>Download .ics</button>
+          <a class="btn btn-ghost" id="google-link" target="_blank" rel="noopener noreferrer" aria-disabled="true">Add to Google Calendar</a>
+          <a class="btn btn-ghost" id="email-link" aria-disabled="true">Email the circle</a>
+          <button type="button" class="btn btn-ghost" id="copy-summary" disabled>Copy summary</button>
+        </div>
+        <p class="form-status" id="invite-status" role="status"></p>
+        <p class="muted small">
+          A standard recurring event with everyone attached. Works in Google Calendar, Outlook,
+          Apple Calendar and Fastmail. Open it once and you're done.
+        </p>
+      </div>
+    </div>
+    <div class="panel rota-panel">
+      <h3>Who shares, and when</h3>
+      <p class="muted">
+        Two people a session. The draw is fixed by who is in the circle, so every copy of this
+        page shows the same order — and nobody repeats until everyone has had a turn.
+      </p>
+      <ol class="rota" id="rota"></ol>
+      <p class="hint" id="rota-note"></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="stepbar" id="stepbar" hidden>
+  <button type="button" class="btn btn-ghost" id="step-back">Back</button>
+  <ol class="dots" id="step-dots" aria-label="Progress"></ol>
+  <button type="button" class="btn btn-primary" id="step-next">Next</button>
+</nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="How it works" hidden>
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <h2>How it works</h2>
+      <button type="button" class="btn-plain" id="close-sheet">Close</button>
+    </div>
+    <div class="sheet-body">
 <section class="section" id="questions">
   <div class="wrap">
     <p class="section-tag">03 — The session</p>
@@ -234,330 +458,91 @@
     </p>
   </div>
 </section>
-
-<!-- ───────────────────────── join ───────────────────────── -->
-<section class="section section-alt" id="join">
+<section class="section section-alt" id="how">
   <div class="wrap">
-    <p class="section-tag">04 — Sign up</p>
-    <h2>Join the circle</h2>
-    <p class="section-lede">
-      Nothing leaves your browser until you share your link.
-    </p>
-
-    <form class="panel form" id="signup-form" novalidate>
-      <div class="field-grid">
-        <label class="field">
-          <span class="label">Your name <em>required</em></span>
-          <input type="text" id="f-name" name="name" autocomplete="name" placeholder="Ada Lovelace" required>
-        </label>
-        <label class="field">
-          <span class="label">Email <em>for the calendar invite</em></span>
-          <input type="email" id="f-email" name="email" autocomplete="email" placeholder="ada@example.com">
-        </label>
-        <label class="field">
-          <span class="label">Timezone</span>
-          <select id="f-tz" name="tz"></select>
-          <span class="hint" id="tz-hint"></span>
-        </label>
-        <label class="field">
-          <span class="label">What you're building</span>
-          <input type="text" id="f-focus" name="focus" placeholder="Seed-stage climate hardware">
-        </label>
-        <label class="field field-wide">
-          <span class="label">What are you struggling with right now? <em>the only question</em></span>
-          <textarea id="f-ask" name="ask" rows="3" placeholder="Hiring my first salesperson without becoming a sales manager."></textarea>
-        </label>
-      </div>
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Save my profile</button>
-        <p class="form-status" id="signup-status" role="status"></p>
-      </div>
-    </form>
-
-    <div class="panel import-panel">
-      <div class="import-head">
-        <h3>Add your calendar</h3>
-        <p class="muted">
-          Optional, and the fastest way to fill in your week. Export your calendar as an
-          <code>.ics</code> file and drop it in. It is read here, in this tab — the file is never
-          uploaded, and the events in it are never shared with your circle. All anyone else sees is
-          which half-hours you are free.
+    <p class="section-tag">02 — How it works</p>
+    <h2>Four steps, one afternoon</h2>
+    <ol class="steps">
+      <li>
+        <span class="step-num">1</span>
+        <h3>Sign up</h3>
+        <p>Your name, your timezone, and the one question. Add your calendar if you'd rather not paint a grid.</p>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <h3>Check your week</h3>
+        <p>The import fills the grid in. Drag over anything it got wrong.</p>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <h3>Share your link</h3>
+        <p>Send it to whoever's organising. Up to five people, including them.</p>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <h3>Let the agent decide</h3>
+        <p>It reads all five schedules, picks the half-hour, and says weekly or monthly.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+<section class="section" id="what">
+  <div class="wrap">
+    <p class="section-tag">01 — The idea</p>
+    <h2>What is a keiretsu?</h2>
+    <div class="two-col">
+      <div class="prose">
+        <p>
+          A <strong>keiretsu</strong> (系列) is a Japanese business network. After the war,
+          independent firms tied themselves to each other — shared banks, crossed shareholdings,
+          and a standing meeting that ran on the same day every month for decades.
+        </p>
+        <p>
+          They gave up some speed for something you can't buy: people who pick up the phone, and
+          who are still there in a bad year. The real thing had real flaws. The instinct still
+          travels, and it's the one this site is built on.
         </p>
       </div>
-
-      <div class="import-controls">
-        <label class="field">
-          <span class="label">Calendar file</span>
-          <input type="file" id="cal-file" accept=".ics,text/calendar">
-          <span class="hint">Google Calendar: Settings &rarr; Import &amp; export &rarr; Export. Apple Calendar: File &rarr; Export. Outlook: File &rarr; Save Calendar.</span>
-        </label>
-        <div class="field-grid import-opts">
-          <label class="field">
-            <span class="label">Weeks to read</span>
-            <select id="cal-weeks">
-              <option value="2">Next 2 weeks</option>
-              <option value="4" selected>Next 4 weeks</option>
-              <option value="8">Next 8 weeks</option>
-            </select>
-          </label>
-          <label class="field">
-            <span class="label">Earliest</span>
-            <select id="cal-start"></select>
-          </label>
-          <label class="field">
-            <span class="label">Latest</span>
-            <select id="cal-end"></select>
-          </label>
-        </div>
-        <label class="check">
-          <input type="checkbox" id="cal-allday">
-          <span>Count all-day events as busy</span>
-        </label>
-      </div>
-
-      <div class="form-actions">
-        <button type="button" class="btn btn-ghost" id="cal-clear">Clear imported times</button>
-        <p class="form-status" id="cal-status" role="status"></p>
-      </div>
-
-      <p class="muted import-note">
-        A half-hour you are free in <strong>every</strong> week you imported is marked free. One you
-        are free in some weeks but not others is marked <em>at a push</em>. One you are always busy
-        is left blank. Paint over any of it on the grid below.
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────────────── availability ───────────────────── -->
-<section class="section" id="availability">
-  <div class="wrap">
-    <p class="section-tag">05 — Overlap tool</p>
-    <h2>Paint the hours you're free</h2>
-    <p class="section-lede">
-      Drag to select, drag again to clear. Switch to <em>at a push</em> for hours you
-      could manage but would rather not. Shown in
-      <strong id="grid-tz-label">your local time</strong>.
-    </p>
-
-    <div class="panel">
-      <div class="toolbar">
-        <div class="toolbar-group paint-modes" role="group" aria-label="What you're marking">
-          <span class="toolbar-label">Marking</span>
-          <button type="button" class="chip chip-paint" data-paint="free" aria-pressed="true">Free</button>
-          <button type="button" class="chip chip-paint chip-maybe" data-paint="maybe" aria-pressed="false">At a push</button>
-        </div>
-        <div class="toolbar-group" role="group" aria-label="Quick fills">
-          <button type="button" class="chip" data-fill="weekday-morning">Weekday mornings</button>
-          <button type="button" class="chip" data-fill="weekday-lunch">Weekday middays</button>
-          <button type="button" class="chip" data-fill="weekday-evening">Weekday evenings</button>
-          <button type="button" class="chip" data-fill="weekend">Weekends</button>
-          <button type="button" class="chip chip-danger" data-fill="clear">Clear all</button>
-        </div>
-        <div class="toolbar-group">
-          <label class="switch"><input type="checkbox" id="show-all-hours"> <span>Show all 24 hours</span></label>
-          <label class="switch"><input type="checkbox" id="use-12h"> <span>12-hour clock</span></label>
-        </div>
-      </div>
-
-      <div class="grid-scroll">
-        <div class="grid" id="my-grid" aria-label="Your weekly availability"></div>
-      </div>
-
-      <p class="grid-summary" id="my-summary" role="status"></p>
+      <aside class="callout">
+        <h3>What we borrow from it</h3>
+        <dl class="principles">
+          <dt>Show up for each other</dt>
+          <dd>Nobody keeps a ledger. Everybody keeps count.</dd>
+          <dt>Keep the rhythm</dt>
+          <dd>It happens whether or not anyone feels like it.</dd>
+          <dt>Stay small</dt>
+          <dd>Five people at most. Any more and it stops being a circle.</dd>
+          <dt>Think in years</dt>
+          <dd>The compounding is the point.</dd>
+        </dl>
+      </aside>
     </div>
 
-    <div class="panel share-panel">
-      <h3>Your share link</h3>
-      <p class="muted">
-        Carries your name, email, timezone and availability. Nothing else, and nothing to a server.
-      </p>
-      <div class="share-row">
-        <input type="text" id="share-link" readonly aria-label="Your share link" placeholder="Save your profile to generate a link">
-        <button type="button" class="btn btn-primary" id="copy-link">Copy</button>
-      </div>
-      <p class="form-status" id="share-status" role="status"></p>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────────────────── schedule ───────────────────────── -->
-<section class="section section-alt" id="schedule">
-  <div class="wrap">
-    <p class="section-tag">06 — The circle</p>
-    <h2>Find the overlap</h2>
-    <p class="section-lede">
-      Five people, including you. Add everyone's link, then let the agent read the five schedules
-      and pick the half-hour.
-    </p>
-
-    <div class="panel">
-      <div class="field-grid">
-        <label class="field">
-          <span class="label">Circle name</span>
-          <input type="text" id="g-name" placeholder="Thursday Founders Circle">
-        </label>
-        <label class="field field-wide">
-          <span class="label">Add a member from their link</span>
-          <div class="share-row">
-            <input type="text" id="member-token" placeholder="Paste a share link here">
-            <button type="button" class="btn btn-primary" id="add-member">Add</button>
-          </div>
-          <span class="hint" id="add-status"></span>
-        </label>
-        <div class="field field-wide">
-          <span class="label">Or note down someone you're waiting on</span>
-          <div class="share-row">
-            <input type="text" id="invitee-name" placeholder="Name" aria-label="Name">
-            <input type="email" id="invitee-email" placeholder="Email" aria-label="Email">
-            <button type="button" class="btn btn-ghost" id="add-invitee">Add</button>
-          </div>
-          <span class="hint" id="invitee-status"></span>
-        </div>
-      </div>
-
-      <p class="response-summary" id="response-summary" role="status"></p>
-      <div class="members" id="members"></div>
-      <button type="button" class="btn btn-ghost chase-btn" id="chase-waiting" hidden></button>
-      <p class="hint" id="capacity-hint"></p>
-    </div>
-
-    <div class="panel agent-panel" id="agent">
-      <div class="agent-head">
-        <h3>Let the agent pick the time</h3>
-        <p class="muted">
-          It reads every schedule in the circle, finds the half-hours you can all make, and says
-          whether this group can hold a weekly slot or should meet monthly. Thirty minutes either way.
+    <div class="card-row">
+      <article class="card">
+        <h3>What a mastermind is</h3>
+        <p>
+          Peers who meet on a fixed schedule to work on each other's real problems. Two people
+          answer the question. The rest ask more questions before they give any advice.
         </p>
-      </div>
-      <div class="send-row">
-        <button type="button" class="btn btn-primary" id="agent-run" disabled>Check the schedules</button>
-        <p class="form-status" id="agent-status" role="status"></p>
-      </div>
-      <div class="agent-result" id="agent-result" hidden></div>
-    </div>
-
-    <div class="panel">
-      <h3>Send everyone their link</h3>
-      <p class="muted">
-        Each person gets a link back to their own answers, so they can change the hours they
-        marked without starting over. Your mail app opens one email at a time.
-      </p>
-      <div class="send-row">
-        <button type="button" class="btn btn-primary" id="mail-next" disabled>Email everyone their link</button>
-        <p class="form-status" id="mail-status" role="status"></p>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>Where the week overlaps</h3>
-      <p class="muted">
-        Everyone's week on one timeline, in <strong id="overlap-tz-label">your timezone</strong>.
-        Darker means more people free, amber means someone's stretching. Click a block to pick it.
-      </p>
-      <div class="grid-scroll">
-        <div class="grid grid-read" id="overlap-grid" aria-label="Group availability overlap"></div>
-      </div>
-      <div class="legend" id="legend"></div>
-      <div class="readout" id="readout"></div>
-    </div>
-
-    <div class="panel">
-      <h3>Best windows</h3>
-      <p class="muted" id="windows-note"></p>
-      <div class="windows" id="windows"></div>
-    </div>
-
-    <div class="panel" id="cadence">
-      <h3>Rhythm</h3>
-      <div class="cadence-options" role="radiogroup" aria-label="Meeting cadence">
-        <label class="cadence">
-          <input type="radio" name="cadence" value="weekly" checked>
-          <span class="cadence-body">
-            <strong>Weekly</strong>
-            <span>Most momentum. Good for a new circle.</span>
-          </span>
-        </label>
-        <label class="cadence">
-          <input type="radio" name="cadence" value="biweekly">
-          <span class="cadence-body">
-            <strong>Fortnightly</strong>
-            <span>The sweet spot. Time to act between sessions.</span>
-          </span>
-        </label>
-        <label class="cadence">
-          <input type="radio" name="cadence" value="monthly">
-          <span class="cadence-body">
-            <strong>Monthly</strong>
-            <span>Same weekday each month. Lasts for years.</span>
-          </span>
-        </label>
-      </div>
-      <div class="field-grid">
-        <label class="field">
-          <span class="label">Session length</span>
-          <select id="g-duration">
-            <option value="30" selected>30 minutes</option>
-            <option value="45">45 minutes</option>
-            <option value="60">60 minutes</option>
-            <option value="90">90 minutes</option>
-            <option value="120">2 hours</option>
-          </select>
-        </label>
-        <label class="field">
-          <span class="label">First session on or after</span>
-          <input type="date" id="g-start">
-        </label>
-        <label class="field field-wide">
-          <span class="label">Where</span>
-          <input type="text" id="g-location" placeholder="https://meet.example.com/circle">
-        </label>
-      </div>
-    </div>
-
-    <div class="panel rota-panel">
-      <h3>Who shares, and when</h3>
-      <p class="muted">
-        Two people every session, drawn from the circle. The draw is fixed by who is in the circle,
-        so everyone's copy of this page shows the same order — and nobody repeats until everyone
-        has had a turn.
-      </p>
-      <ol class="rota" id="rota"></ol>
-      <p class="hint" id="rota-note"></p>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────────────────── invite ───────────────────────── -->
-<section class="section" id="invite">
-  <div class="wrap">
-    <p class="section-tag">07 — Calendar invite</p>
-    <h2>Send the invite</h2>
-    <div class="invite-layout">
-      <div class="panel invite-preview" id="invite-preview"></div>
-      <div class="panel">
-        <h3>Take it with you</h3>
-        <div class="invite-actions">
-          <button type="button" class="btn btn-primary" id="download-ics" disabled>Download .ics</button>
-          <a class="btn btn-ghost" id="google-link" target="_blank" rel="noopener noreferrer" aria-disabled="true">Add to Google Calendar</a>
-          <a class="btn btn-ghost" id="email-link" aria-disabled="true">Email the circle</a>
-          <button type="button" class="btn btn-ghost" id="copy-summary" disabled>Copy summary</button>
-        </div>
-        <p class="form-status" id="invite-status" role="status"></p>
-        <p class="muted small">
-          A standard recurring event with everyone attached. Works in Google Calendar, Outlook,
-          Apple Calendar and Fastmail. Open it once and you're done.
+      </article>
+      <article class="card">
+        <h3>What kills them</h3>
+        <p>
+          Not the idea — the reply-all thread about Tuesdays. Settle the hour once and the
+          circle lives long enough to be worth something.
         </p>
-      </div>
+      </article>
+      <article class="card">
+        <h3>What good looks like</h3>
+        <p>
+          Five people, thirty minutes, same slot for years. One question, asked every time, and
+          a rule that you answer it with the thing you'd rather not say out loud.
+        </p>
+      </article>
     </div>
   </div>
 </section>
-
-<!-- ───────────────────────── faq ───────────────────────── -->
-<section class="section section-alt" id="faq">
-  <div class="wrap">
-    <p class="section-tag">08 — FAQ</p>
-    <h2>Questions about the tool</h2>
 
     <div class="faq">
       <details>
@@ -642,10 +627,10 @@
         </p>
       </details>
     </div>
+    </div>
   </div>
-</section>
+</div>
 
-</main>
 
 <footer class="footer">
   <div class="wrap footer-inner">
@@ -659,6 +644,7 @@
 
 <script src="assets/js/time.js"></script>
 <script src="assets/js/group.js"></script>
+<script src="assets/js/steps.js"></script>
 <script src="assets/js/calendar.js"></script>
 <script src="assets/js/agent.js"></script>
 <script src="assets/js/invite.js"></script>

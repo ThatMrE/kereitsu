@@ -63,6 +63,33 @@ they marked and send a fresh `#m=` link back.
 The trade-off is deliberate: no data leaves the device, and the cost is that
 the organiser holds the canonical copy of the circle.
 
+## The click-through
+
+The page is a wizard, not a scroll: a start screen and then five steps, one on
+screen at a time, with the controls fixed at the bottom where a thumb is.
+
+```
+start  →  1 You  →  2 Your week  →  3 Circle  →  4 The time  →  5 Invite
+```
+
+A step that is not current is `hidden`, so it is out of the document's flow —
+the page is never taller than the screen you are on, and nothing offscreen can
+be reached by tabbing into it. The explainers (what a keiretsu is, the session
+format, the FAQ) are out of the flow entirely, behind **How it works**.
+
+The step is deliberately *not* in the URL. The hash already carries share links
+(`#m=` and `#me=`), and writing a step into it would overwrite a link someone
+had just been sent. Position lives in `localStorage` instead, so you come back
+where you left off, and an arriving share link picks the step for you — `#me=`
+lands on your own week, `#m=` on the circle.
+
+On a phone the week grid drops its time gutter so all seven days fit without a
+sideways scroll inside a vertical one. Cells are `touch-action: pan-y` there, so
+a finger can still scroll past a grid that is taller than the screen: a touch
+commits nothing until the gesture proves itself — straight down scrolls,
+sideways paints, and going nowhere is a tap that toggles one cell. A mouse
+paints from the moment it goes down, as before.
+
 ## The format
 
 The site is opinionated about the meeting itself, because an unstructured
@@ -162,13 +189,15 @@ assets/og.png           social share image
 assets/css/styles.css   all styling
 assets/js/time.js       timezone maths, week slots, bitsets
 assets/js/group.js      group state, share links, overlap ranking
+assets/js/steps.js      the click-through: which step is showing
 assets/js/calendar.js   .ics parsing, recurrence expansion, availability
 assets/js/agent.js      slot and cadence recommendation, the sharer rota
 assets/js/invite.js     .ics generation, RRULEs, Google Calendar links
 assets/js/app.js        UI wiring
 ```
 
-The five logic modules have no DOM dependencies and attach to `window`, so
+`steps.js` owns only which section is visible; everything else is unchanged by
+it. The five logic modules have no DOM dependencies and attach to `window`, so
 they can be exercised directly in Node with a small shim:
 
 ```js

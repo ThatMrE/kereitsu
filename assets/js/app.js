@@ -7,6 +7,7 @@
   var I = global.KZInvite;
   var C = global.KZCalendar;
   var A = global.KZAgent;
+  var S = global.KZSteps;
 
   var PREFS_KEY = 'kereitsu.prefs.v1';
 
@@ -116,10 +117,39 @@
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  // The page is a click-through now, so "go to the availability section" means
+  // "show that step". Falls back to scrolling if a target is still inline.
   function scrollToSection(id) {
+    if (S && S.handleAnchor('#' + id)) return;
     var el = document.getElementById(id);
     if (!el) return;
     el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }
+
+  /* ───────────────────── the click-through ───────────────────── */
+
+  // What counts as "this step has something in it", for the progress dots.
+  function stepIsDone(stepId) {
+    var m = me();
+    if (stepId === 'you') return !!(m && m.name);
+    if (stepId === 'week') return T.bitCount(state.myBits) + T.bitCount(state.myTentative) > 0;
+    if (stepId === 'circle') return state.group.members.length >= 2;
+    if (stepId === 'time' || stepId === 'invite') return state.group.chosenUtcSlot != null;
+    return false;
+  }
+
+  function openSheet() {
+    if (!els.sheet) return;
+    els.sheet.hidden = false;
+    document.body.classList.add('sheet-open');
+    if (els.closeSheet) els.closeSheet.focus();
+  }
+
+  function closeSheet() {
+    if (!els.sheet) return;
+    els.sheet.hidden = true;
+    document.body.classList.remove('sheet-open');
+    if (els.openSheet) els.openSheet.focus();
   }
 
   function copyText(value) {
@@ -237,7 +267,7 @@
       G.saveMyId(member.id);
     }
     persist();
-    status(els.signupStatus, 'Saved. Now paint your week below.');
+    status(els.signupStatus, 'Saved. Next: when are you free?');
     renderAll();
   }
 
@@ -362,33 +392,66 @@
   }
 
   function bindGridDragging() {
+    // On a phone the grid is taller than the screen and its cells cover almost
+    // all of it, so a finger that starts on a cell has to be able to scroll the
+    // page. Cells are therefore pan-y on touch, and a touch commits nothing
+    // until the gesture proves itself: straight down is a scroll, sideways is
+    // painting, and going nowhere is a tap that toggles the one cell. A mouse
+    // keeps painting from the moment it goes down.
+    var SLOP = 8;
+
     els.myGrid.addEventListener('pointerdown', function (e) {
       var cell = e.target.closest ? e.target.closest('.cell') : null;
       if (!cell || !els.myGrid.contains(cell)) return;
-      e.preventDefault();
+
+      var slot = Number(cell.dataset.slot);
       drag.active = true;
+      drag.touch = e.pointerType === 'touch';
+      drag.settled = !drag.touch;
+      drag.startX = e.clientX;
+      drag.startY = e.clientY;
+      drag.cell = cell;
       // Dragging from a cell that already holds the painting state erases,
       // exactly as it did when there were only two states.
-      var slot = Number(cell.dataset.slot);
       drag.value = slotState(slot) === paintValue() ? 0 : paintValue();
-      applyToCell(cell);
+
+      if (drag.settled) {
+        e.preventDefault();
+        applyToCell(cell);
+      }
     });
 
     document.addEventListener('pointermove', function (e) {
       if (!drag.active) return;
+
+      if (!drag.settled) {
+        var dx = Math.abs(e.clientX - drag.startX);
+        var dy = Math.abs(e.clientY - drag.startY);
+        if (dx < SLOP && dy < SLOP) return;   // still could be either
+        if (dy > dx) { drag.active = false; return; }  // a scroll: let it go
+        drag.settled = true;
+        applyToCell(drag.cell);
+      }
+
       e.preventDefault();
       applyToCell(cellFromPoint(e.clientX, e.clientY));
     }, { passive: false });
 
-    function endDrag() {
+    function endDrag(e, tapCounts) {
       if (!drag.active) return;
       drag.active = false;
+      // A touch that never became a drag is a tap on the cell it started on.
+      if (drag.touch && !drag.settled) {
+        if (!tapCounts) return;
+        applyToCell(drag.cell);
+      }
+      drag.settled = false;
       syncMySlots();
       paintMyGrid();
       renderGroupViews();
     }
-    document.addEventListener('pointerup', endDrag);
-    document.addEventListener('pointercancel', endDrag);
+    document.addEventListener('pointerup', function (e) { endDrag(e, true); });
+    document.addEventListener('pointercancel', function (e) { endDrag(e, false); });
 
     // Keyboard: the cells are real buttons, so Enter/Space toggles.
     els.myGrid.addEventListener('keydown', function (e) {
@@ -751,7 +814,7 @@
     state.group.chosenUtcSlot = utcSlot;
     persist();
     renderGroupViews();
-    status(els.inviteStatus, 'Meeting time set. The invite below is ready.');
+    status(els.inviteStatus, 'Meeting time set. The invite is ready.');
   }
 
   function renderLegend(total) {
@@ -869,7 +932,7 @@
         state.group.chosenUtcSlot = w.utcSlot;
         persist();
         renderGroupViews();
-        status(els.inviteStatus, 'Meeting time set. The invite below is ready.');
+        status(els.inviteStatus, 'Meeting time set. The invite is ready.');
       });
 
       container.appendChild(btn);
@@ -894,7 +957,7 @@
     if (!plan) {
       var empty = document.createElement('p');
       empty.className = 'invite-empty';
-      empty.textContent = 'Pick a meeting time above and the invite builds itself here.';
+      empty.textContent = 'Pick a meeting time and the invite builds itself here.';
       panel.appendChild(empty);
       setInviteEnabled(false);
       return;
@@ -1247,15 +1310,14 @@
       } else {
         // Nobody can be saved without a name, so hold the painted week and let
         // the signup form carry it in.
-        status(els.calStatus, 'Read ' + result.stats.events + ' events. Put your name in above and save to keep this.');
+        status(els.calStatus, 'Read ' + result.stats.events + ' events. Go back a step, put your name in, and save to keep this.');
       }
       renderAll();
 
       var st = result.stats;
       if (m) {
-        status(els.calStatus, 'Read ' + st.events + ' events across ' + st.weeks + ' weeks. ' +
-          'Marked ' + st.freeHours + 'h free and ' + st.maybeHours + 'h at a push, between ' +
-          st.window + '. Check the grid below.');
+        status(els.calStatus, 'Read ' + st.events + ' events across ' + st.weeks + ' weeks: ' +
+          st.freeHours + 'h free, ' + st.maybeHours + 'h at a push, between ' + st.window + '.');
       }
     };
     reader.readAsText(file);
@@ -1301,7 +1363,7 @@
     syncGroupInputs();
     renderGroupViews();
     renderAgentResult(rec);
-    status(els.agentStatus, 'Set. Scroll down for the invite.');
+    status(els.agentStatus, 'Set. Next: the invite.');
   }
 
   function renderAgentResult(rec) {
@@ -1406,6 +1468,7 @@
   /* ───────────────────────── render ───────────────────────── */
 
   function renderGroupViews() {
+    if (S) S.refresh();
     renderShareLink();
     renderMembers();
     renderResponseSummary();
@@ -1602,8 +1665,27 @@
       calEnd: $('cal-end'), calAllDay: $('cal-allday'), calClear: $('cal-clear'),
       calStatus: $('cal-status'), capacityHint: $('capacity-hint'),
       agentRun: $('agent-run'), agentStatus: $('agent-status'), agentResult: $('agent-result'),
-      rota: $('rota'), rotaNote: $('rota-note')
+      rota: $('rota'), rotaNote: $('rota-note'),
+      sheet: $('sheet'), openSheet: $('open-sheet'), closeSheet: $('close-sheet')
     };
+
+    if (els.openSheet) els.openSheet.addEventListener('click', openSheet);
+    if (els.closeSheet) els.closeSheet.addEventListener('click', closeSheet);
+    if (els.sheet) {
+      els.sheet.addEventListener('click', function (e) {
+        if (e.target === els.sheet) closeSheet();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && els.sheet && !els.sheet.hidden) closeSheet();
+    });
+
+    if (S) S.init({ isDone: stepIsDone, openSheet: openSheet });
+
+    // Opening a share link while the page is already open changes the hash
+    // without reloading, so the link would otherwise be swallowed. The page is
+    // a single screen now, which makes that a likely way to arrive.
+    global.addEventListener('hashchange', consumeIncomingLink);
 
     loadPrefs();
     state.anchor = computeAnchor();
