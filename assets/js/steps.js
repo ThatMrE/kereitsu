@@ -155,6 +155,21 @@
     return go(target);
   }
 
+  // Options arrive later, from app.js. Keeping them separate from init is the
+  // point: the steps hide themselves the moment this file runs, so a stale or
+  // failed app.js cannot leave the page stuck on a screen with no way forward.
+  function configure(opts) {
+    var options = opts || {};
+    if (options.onChange) state.onChange = options.onChange;
+    if (options.isDone) state.isDone = options.isDone;
+    if (options.openSheet) state.openSheet = options.openSheet;
+    if (options.start != null) {
+      var at = state.ids.indexOf(options.start);
+      if (at >= 0) state.index = at;
+    }
+    if (state.ids.length) render();
+  }
+
   function init(opts) {
     var options = opts || {};
     state.onChange = options.onChange || null;
@@ -195,8 +210,20 @@
     render();
   }
 
+  // Run as soon as this file executes. It sits at the end of the body, so every
+  // step is already parsed; hiding them here rather than in the markup means
+  // the page without this file is the old long scroll — degraded, but whole.
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { init({}); });
+    } else {
+      init({});
+    }
+  }
+
   global.KZSteps = {
     init: init,
+    configure: configure,
     go: go,
     next: next,
     back: back,

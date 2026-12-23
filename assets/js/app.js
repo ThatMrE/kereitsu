@@ -1680,7 +1680,7 @@
       if (e.key === 'Escape' && els.sheet && !els.sheet.hidden) closeSheet();
     });
 
-    if (S) S.init({ isDone: stepIsDone, openSheet: openSheet });
+    if (S) S.configure({ isDone: stepIsDone, openSheet: openSheet });
 
     // Opening a share link while the page is already open changes the hash
     // without reloading, so the link would otherwise be swallowed. The page is
