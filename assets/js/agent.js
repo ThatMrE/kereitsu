@@ -239,22 +239,35 @@
   function recommend(members, anchor, options) {
     var opts = options || {};
     var duration = opts.duration || SESSION_MINUTES;
-    var responded = members.filter(function (m) {
-      return (m.slots && m.slots.length) || (m.tentative && m.tentative.length);
-    });
+    // Someone counts as having answered once they have marked a half-hour —
+    // the same test the members list uses. Testing m.slots.length instead
+    // asks whether the base64 string is non-empty, and an empty 336-bit set
+    // still encodes to 56 characters, so everybody passed: people the
+    // organiser had only noted down were counted as full participants and
+    // then reported as unable to make every slot.
+    function answered(m) {
+      return T.bitCount(G.memberBits(m)) + T.bitCount(G.memberTentativeBits(m)) > 0;
+    }
+    var responded = members.filter(answered);
+    var waiting = members.filter(function (m) { return !answered(m); });
 
     if (responded.length < 2) {
       return {
         ok: false,
         reason: 'not-enough',
-        waiting: members.length - responded.length,
+        waiting: waiting,
         responded: responded.length
       };
     }
 
     var windows = G.rankWindows(responded, anchor, duration, { limit: 12 });
     if (!windows.length) {
-      return { ok: false, reason: 'no-overlap', responded: responded.length };
+      return {
+        ok: false,
+        reason: 'no-overlap',
+        waiting: waiting,
+        responded: responded.length
+      };
     }
 
     var best = windows[0];
@@ -268,15 +281,18 @@
     });
 
     var cadence;
+    // "All 2 are genuinely free" reads like a bug report.
+    function everyone(n) { return n === 2 ? 'Both of you' : 'All ' + n; }
+
     var because;
     if (everyoneFree && cleanWindows.length >= 2) {
       cadence = 'weekly';
-      because = 'All ' + responded.length + ' are genuinely free then, and there ' +
+      because = everyone(responded.length) + ' are genuinely free then, and there ' +
         (cleanWindows.length === 2 ? 'is one other slot' : 'are ' + (cleanWindows.length - 1) + ' other slots') +
         ' that would also work. Weekly is safe to commit to.';
     } else if (everyoneFree) {
       cadence = 'weekly';
-      because = 'All ' + responded.length + ' are free then — but it is the only slot where that is true, ' +
+      because = everyone(responded.length) + ' are free then — but it is the only slot where that is true, ' +
         'so the circle has no fallback if one person picks up a recurring conflict.';
     } else if (everyoneSomehow) {
       cadence = 'monthly';
@@ -304,7 +320,7 @@
       alternatives: windows.slice(1, 4),
       cleanWindowCount: cleanWindows.length,
       responded: responded.length,
-      waiting: members.length - responded.length,
+      waiting: waiting,
       free: best.free.map(function (id) { return map[id]; }),
       stretching: best.stretching.map(function (id) { return map[id]; }),
       missing: missing

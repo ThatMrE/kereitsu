@@ -14,6 +14,23 @@
 
   var T = global.KZTime;
 
+  // How often a half-hour has to be taken before it counts against you.
+  //
+  // These were once all-or-nothing: busy in every week blocked a slot, busy in
+  // any week made it "at a push". On a real calendar that inverts the point of
+  // importing more weeks — almost nothing recurs without exception, so a single
+  // cancelled week unblocks a slot you are never actually free in, while one
+  // stray meeting makes an otherwise open afternoon amber for good. Measured on
+  // a real four-week export, 43% of the claimed week came back amber; at eight
+  // weeks it was 51% amber and *nothing at all* was blocked. More data made the
+  // answer worse, which is the wrong direction.
+  //
+  // Proportions fix that. A circle meets again and again, so a half-hour you
+  // are busy in one week out of eight is a slot you can hold and one session
+  // you move — not a reason to rule the time out for ever.
+  var BUSY_RATIO = 0.6;   // taken most weeks: treat it as gone
+  var MAYBE_RATIO = 0.25; // taken often enough to warn about
+
   var DEFAULTS = {
     weeks: 4,            // how many weeks ahead to read
     dayStart: 8,         // only claim hours inside this local window
@@ -381,9 +398,10 @@
       var hour = minute / 60;
       if (hour < opts.dayStart || hour >= opts.dayEnd) continue;
       var busyWeeks = profile.counts[slot];
-      if (busyWeeks === 0) { T.bitSet(free, slot, true); freeCount++; }
-      else if (busyWeeks < profile.weeks) { T.bitSet(maybe, slot, true); maybeCount++; }
-      else blocked++;
+      var ratio = profile.weeks ? busyWeeks / profile.weeks : 0;
+      if (ratio >= BUSY_RATIO) blocked++;
+      else if (ratio >= MAYBE_RATIO) { T.bitSet(maybe, slot, true); maybeCount++; }
+      else { T.bitSet(free, slot, true); freeCount++; }
     }
 
     return {
@@ -399,6 +417,7 @@
         blockedSlots: blocked,
         freeHours: (freeCount * T.SLOT_MINUTES) / 60,
         maybeHours: (maybeCount * T.SLOT_MINUTES) / 60,
+        blockedHours: (blocked * T.SLOT_MINUTES) / 60,
         window: T.formatSlotTime(opts.dayStart * 60) + ' and ' +
           T.formatSlotTime(opts.dayEnd * 60)
       }
@@ -407,6 +426,8 @@
 
   global.KZCalendar = {
     DEFAULTS: DEFAULTS,
+    BUSY_RATIO: BUSY_RATIO,
+    MAYBE_RATIO: MAYBE_RATIO,
     unfold: unfold,
     parseLine: parseLine,
     parseDuration: parseDuration,
