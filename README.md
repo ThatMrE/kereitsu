@@ -8,11 +8,17 @@ calendar:
 
 - **An explainer** — what a keiretsu is, where the idea comes from, and what a
   modern mastermind borrows from it.
-- **Signup** — name, email, timezone, what you're building, what you want help
-  with.
-- **A schedule overlap tool** — every member paints the half-hours they're free
-  in their own local time; the site projects all of it onto one timeline and
-  shows where the week actually overlaps.
+- **Signup** — name, email, timezone, what you're building, and the one
+  question the circle ever asks: *what are you struggling with right now?*
+- **Calendar import** — drop in an `.ics` export and the page reads your week
+  off it, in the browser, instead of you painting a grid by hand.
+- **A schedule overlap tool** — every member's free half-hours in their own
+  local time; the site projects all of it onto one timeline and shows where the
+  week actually overlaps.
+- **A scheduling agent** — reads all five schedules, commits to one 30-minute
+  slot, and says whether the circle can hold a weekly slot or should go monthly.
+- **A sharer rota** — two people share every session, drawn in advance so every
+  browser agrees without a server.
 - **Cadence** — weekly, fortnightly or monthly, with a session length.
 - **A calendar invite** — a standard recurring `.ics` with attendees attached,
   plus a Google Calendar link and a copyable summary.
@@ -57,6 +63,73 @@ they marked and send a fresh `#m=` link back.
 The trade-off is deliberate: no data leaves the device, and the cost is that
 the organiser holds the canonical copy of the circle.
 
+## The format
+
+The site is opinionated about the meeting itself, because an unstructured
+mastermind is the one that dies:
+
+- **Five people at most.** Enforced on every path that adds someone. Two
+  sharers at twelve minutes each does not fit into half an hour with six.
+- **One question.** "What are you struggling with right now?" It is the signup
+  field and the only thing on the agenda.
+- **Thirty minutes.** The default session length, and what the agent books.
+- **Two people share, drawn in advance.** Nobody volunteers and nobody hides.
+
+## Importing a calendar
+
+`assets/js/calendar.js` parses an `.ics` export in the browser: line
+unfolding, `VEVENT`, `DTSTART`/`DTEND`/`DURATION`, `RRULE` (`FREQ`,
+`INTERVAL`, `BYDAY` including monthly ordinals like `2TH`, `COUNT`, `UNTIL`),
+`EXDATE`, and the two "not really busy" markers, `STATUS:CANCELLED` and
+`TRANSP:TRANSPARENT`.
+
+A file upload was chosen over the Google Calendar API or an iCal URL for one
+reason: an `.ics` is plain text, so it needs no fetch, no OAuth and no CORS —
+and the file never leaves the tab, which is the promise the rest of the site
+makes.
+
+Occurrences are expanded across the next few weeks and turned into the same
+two bitsets the grid uses, conservatively:
+
+| Busy in… | Marked |
+| --- | --- |
+| no week | free |
+| some weeks | at a push |
+| every week | blocked |
+
+Only half-hours inside the chosen day window (08:00–20:00 by default) are
+claimed at all, and all-day events are ignored unless you ask for them —
+a birthday is not a meeting.
+
+## The agent
+
+`assets/js/agent.js` does two jobs, both deliberately deterministic.
+
+**Picking the time.** It ranks windows with the same function the heat map
+uses, so the recommendation and the grid can never disagree, then chooses a
+cadence from what it found:
+
+| What it sees | What it says |
+| --- | --- |
+| everyone free, and spare slots | weekly — safe to commit to |
+| everyone free, one slot only | weekly, with the fragility flagged |
+| everyone can make it, someone stretching | monthly — a stretch survives monthly, not weekly |
+| not everyone reachable | monthly — meet less often, protect the one that works |
+
+**Picking who shares.** Five browsers with no server between them have to
+agree on the same two names, so the draw is seeded rather than rolled: FNV-1a
+over the circle's *sorted* member ids, then mulberry32 and a Fisher–Yates
+shuffle. Sorting first is load-bearing — the organiser's list and a member's
+list hold the same people in a different order, and a seeded shuffle of a
+differently ordered array is a different shuffle.
+
+People come out of a bag, so nobody shares twice before everyone has shared
+once. A round of five does not divide into pairs evenly, so the leftover
+carries into the next round, and each new round is rotated to avoid putting
+the same person — or the same pair — on two sessions running. A circle of
+three or four has too few people for that rule to be satisfiable, so there it
+is relaxed rather than faked.
+
 ## Timezones
 
 Availability is stored per member as a 336-bit set — 7 days × 48 half-hour
@@ -89,11 +162,22 @@ assets/og.png           social share image
 assets/css/styles.css   all styling
 assets/js/time.js       timezone maths, week slots, bitsets
 assets/js/group.js      group state, share links, overlap ranking
+assets/js/calendar.js   .ics parsing, recurrence expansion, availability
+assets/js/agent.js      slot and cadence recommendation, the sharer rota
 assets/js/invite.js     .ics generation, RRULEs, Google Calendar links
 assets/js/app.js        UI wiring
 ```
 
-The three logic modules have no DOM dependencies and attach to `window`, so
-they can be exercised directly in Node with a small shim.
+The five logic modules have no DOM dependencies and attach to `window`, so
+they can be exercised directly in Node with a small shim:
+
+```js
+global.window = global;
+['time', 'group', 'calendar', 'agent', 'invite']
+  .forEach(f => require(`./assets/js/${f}.js`));
+
+KZAgent.rota(members, 0, 6);          // the next six sessions
+KZCalendar.availabilityFrom(ics, tz); // a week, read off a calendar
+```
 
 Released under the [MIT license](LICENSE).

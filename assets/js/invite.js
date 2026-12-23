@@ -107,6 +107,53 @@
     return 'Every ' + dayName;
   }
 
+  // The dates of the next few sessions, as civil dates in the viewer's own
+  // calendar. Stepping the civil date rather than adding milliseconds keeps a
+  // clock change from moving a session onto the day before or after.
+  function nthWeekdayDate(year, month0, weekday, nth) {
+    var firstDow = new Date(Date.UTC(year, month0, 1)).getUTCDay();
+    var offset = (weekday - firstDow + 7) % 7;
+    if (nth > 0) {
+      var day = 1 + offset + (nth - 1) * 7;
+      var len = new Date(Date.UTC(year, month0 + 1, 0)).getUTCDate();
+      return day > len ? null : day;
+    }
+    // nth < 0: the last one in the month
+    var last = new Date(Date.UTC(year, month0 + 1, 0)).getUTCDate();
+    var lastDow = new Date(Date.UTC(year, month0, last)).getUTCDay();
+    return last - ((lastDow - weekday + 7) % 7);
+  }
+
+  function sessionDates(group, anchor, count, tz) {
+    if (group.chosenUtcSlot == null) return null;
+    var zone = tz || 'UTC';
+    var from = parseStartDate(group.startDate);
+    var start = firstOccurrence(group.chosenUtcSlot, anchor, from == null ? Date.now() : from);
+    var parts = T.wallPartsAt(start, zone);
+    var cursor = Date.UTC(parts.year, parts.month - 1, parts.day);
+    var weekday = new Date(cursor).getUTCDay();
+    var nth = weekdayOrdinal(cursor);
+
+    var out = [];
+    for (var i = 0; i < count; i++) {
+      out.push(new Date(cursor).toLocaleDateString([], {
+        timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short'
+      }));
+      if (group.cadence === 'monthly') {
+        var d = new Date(cursor);
+        var y = d.getUTCFullYear();
+        var m = d.getUTCMonth() + 1;
+        if (m > 11) { m = 0; y += 1; }
+        var day = nthWeekdayDate(y, m, weekday, nth);
+        if (day == null) day = nthWeekdayDate(y, m, weekday, -1);
+        cursor = Date.UTC(y, m, day);
+      } else {
+        cursor += (group.cadence === 'biweekly' ? 14 : 7) * 86400000;
+      }
+    }
+    return out;
+  }
+
   function escapeText(value) {
     return String(value || '')
       .replace(/\\/g, '\\\\')
@@ -294,6 +341,8 @@
     cadenceLabel: cadenceLabel,
     buildDescription: buildDescription,
     buildPlan: buildPlan,
+    nthWeekdayDate: nthWeekdayDate,
+    sessionDates: sessionDates,
     buildICS: buildICS,
     googleCalendarUrl: googleCalendarUrl,
     filename: filename
