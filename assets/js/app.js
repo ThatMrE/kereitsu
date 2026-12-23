@@ -5,6 +5,8 @@
   var T = global.KZTime;
   var G = global.KZGroup;
   var I = global.KZInvite;
+  var C = global.KZCalendar;
+  var A = global.KZAgent;
 
   var PREFS_KEY = 'kereitsu.prefs.v1';
 
@@ -301,7 +303,8 @@
       els.mySummary.textContent = 'Nothing yet. Drag across the grid, or use a quick fill.';
       return;
     }
-    var parts = ['<strong>' + formatHours(free) + ' hours</strong> free'];
+    var parts = ['<strong>' + formatHours(free) + (free === 1 ? ' hour' : ' hours') +
+      '</strong> free'];
     if (maybe) parts.push('<strong>' + formatHours(maybe) + '</strong> at a push');
     els.mySummary.innerHTML = parts.join(', ') + ', in ' + viewerTz().replace(/_/g, ' ') + '.';
   }
@@ -415,6 +418,34 @@
 
   /* ───────────────────────── members ───────────────────────── */
 
+  // Five is the format, not a soft suggestion: two people share for twelve
+  // minutes each, and a sixth person makes that arithmetic impossible inside
+  // half an hour. The cap is enforced on every path that adds someone.
+  function atCapacity() {
+    return state.group.members.length >= A.MAX_MEMBERS;
+  }
+
+  function capacityMessage() {
+    return 'This circle is full at ' + A.MAX_MEMBERS +
+      '. Remove someone, or start a second circle — two circles of five beat one of ten.';
+  }
+
+  function renderCapacityHint() {
+    var left = A.MAX_MEMBERS - state.group.members.length;
+    if (!els.capacityHint) return;
+    if (left > 0) {
+      els.capacityHint.textContent = left === 1
+        ? 'Room for one more.'
+        : 'Room for ' + left + ' more.';
+      els.capacityHint.classList.remove('is-full');
+    } else {
+      els.capacityHint.textContent = 'Full. ' + A.MAX_MEMBERS + ' people is the format.';
+      els.capacityHint.classList.add('is-full');
+    }
+    els.addMember.disabled = left <= 0;
+    els.addInvitee.disabled = left <= 0;
+  }
+
   function addMemberFromToken(raw) {
     var parsed = G.decodeMember(raw);
     if (!parsed) {
@@ -436,6 +467,12 @@
       Object.assign(existing, parsed);
       status(els.addStatus, 'Updated ' + (parsed.name || 'that member') + "'s availability.");
     } else {
+      // Updating someone already in the circle is always allowed; only a new
+      // person can push it past five.
+      if (atCapacity()) {
+        status(els.addStatus, capacityMessage(), true);
+        return null;
+      }
       state.group.members.push(parsed);
       status(els.addStatus, 'Added ' + (parsed.name || 'a member') + ' to the circle.');
     }
@@ -463,6 +500,10 @@
         status(els.inviteeStatus, nameOf(m) + ' is already in the circle.', true);
         return;
       }
+    }
+    if (atCapacity()) {
+      status(els.inviteeStatus, capacityMessage(), true);
+      return;
     }
     var member = G.makeMember({ name: name, email: email, tz: viewerTz() });
     state.group.members.push(member);
@@ -1120,15 +1161,247 @@
     updateMailButton();
   }
 
+  /* ──────────────────── calendar import ──────────────────── */
+
+  // An .ics export is plain text, so the whole thing can be read here without a
+  // server, an OAuth round trip, or the file ever leaving the tab. That is the
+  // only import design consistent with the promise at the top of the page.
+
+  function populateHourSelects() {
+    if (!els.calStart || !els.calEnd) return;
+    for (var h = 0; h <= 24; h++) {
+      var label = T.formatSlotTime(h === 24 ? 23 * 60 + 59 : h * 60, state.prefs.use12h);
+      if (h === 24) label = 'midnight';
+      if (h < 24) {
+        var a = document.createElement('option');
+        a.value = String(h);
+        a.textContent = label;
+        els.calStart.appendChild(a);
+      }
+      if (h > 0) {
+        var b = document.createElement('option');
+        b.value = String(h);
+        b.textContent = label;
+        els.calEnd.appendChild(b);
+      }
+    }
+    els.calStart.value = String(C.DEFAULTS.dayStart);
+    els.calEnd.value = String(C.DEFAULTS.dayEnd);
+  }
+
+  function calendarOptions() {
+    var start = parseInt(els.calStart.value, 10);
+    var end = parseInt(els.calEnd.value, 10);
+    if (!(end > start)) { start = C.DEFAULTS.dayStart; end = C.DEFAULTS.dayEnd; }
+    return {
+      weeks: parseInt(els.calWeeks.value, 10) || C.DEFAULTS.weeks,
+      dayStart: start,
+      dayEnd: end,
+      includeAllDay: !!els.calAllDay.checked
+    };
+  }
+
+  function handleCalendarFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onerror = function () {
+      status(els.calStatus, "That file couldn't be read. Try exporting it again.", true);
+    };
+    reader.onload = function () {
+      var text = String(reader.result || '');
+      var opts = calendarOptions();
+      var tz = els.tz.value || T.localTimezone();
+      var result;
+      try {
+        result = C.availabilityFrom(text, tz, opts);
+      } catch (e) {
+        status(els.calStatus, "That doesn't look like a calendar export. Look for a file ending in .ics.", true);
+        return;
+      }
+      if (!result.ok) {
+        status(els.calStatus, result.reason === 'no-events'
+          ? 'No events found in the next ' + opts.weeks + ' weeks, so there is nothing to go on. Paint your week by hand instead.'
+          : "That doesn't look like a calendar export.", true);
+        return;
+      }
+
+      state.myBits = T.bitsFromBase64(result.slots);
+      state.myTentative = T.bitsFromBase64(result.tentative);
+
+      var m = me();
+      if (m) {
+        syncMySlots();
+      } else {
+        // Nobody can be saved without a name, so hold the painted week and let
+        // the signup form carry it in.
+        status(els.calStatus, 'Read ' + result.stats.events + ' events. Put your name in above and save to keep this.');
+      }
+      renderAll();
+
+      var st = result.stats;
+      if (m) {
+        status(els.calStatus, 'Read ' + st.events + ' events across ' + st.weeks + ' weeks. ' +
+          'Marked ' + st.freeHours + 'h free and ' + st.maybeHours + 'h at a push, between ' +
+          st.window + '. Check the grid below.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function clearImported() {
+    state.myBits = T.emptyBitset();
+    state.myTentative = T.emptyBitset();
+    syncMySlots();
+    renderAll();
+    if (els.calFile) els.calFile.value = '';
+    status(els.calStatus, 'Cleared. Paint your week, or import again.');
+  }
+
+  /* ─────────────────────── the agent ─────────────────────── */
+
+  function renderAgentButton() {
+    if (!els.agentRun) return;
+    var responded = state.group.members.filter(hasResponded).length;
+    els.agentRun.disabled = responded < 2;
+    els.agentRun.textContent = responded < 2
+      ? 'Waiting on two schedules'
+      : 'Check the ' + responded + ' schedules';
+  }
+
+  function runAgent() {
+    var rec = A.recommend(state.group.members, state.anchor, { duration: A.SESSION_MINUTES });
+    if (!rec.ok) {
+      els.agentResult.hidden = true;
+      status(els.agentStatus, rec.reason === 'not-enough'
+        ? 'Two schedules at least, or there is no overlap to find.'
+        : 'No half-hour works for everyone who has answered. Ask someone to widen their week, or split into two circles.', true);
+      return;
+    }
+
+    // The agent sets the time, the cadence and the length together — they are
+    // one decision, and leaving the old 60-minute length behind would silently
+    // break the run of show.
+    state.group.chosenUtcSlot = rec.utcSlot;
+    state.group.cadence = rec.cadence;
+    state.group.duration = rec.duration;
+    persist();
+    syncGroupInputs();
+    renderGroupViews();
+    renderAgentResult(rec);
+    status(els.agentStatus, 'Set. Scroll down for the invite.');
+  }
+
+  function renderAgentResult(rec) {
+    var box = els.agentResult;
+    if (!box) return;
+    box.hidden = false;
+    box.textContent = '';
+    var tz = viewerTz();
+
+    var verdict = document.createElement('p');
+    verdict.className = 'agent-verdict';
+    verdict.innerHTML = '<strong>' +
+      (rec.cadence === 'weekly' ? 'Weekly' : rec.cadence === 'biweekly' ? 'Fortnightly' : 'Monthly') +
+      ', ' + rec.duration + ' minutes</strong> — ' +
+      G.localWindowLabel(rec.utcSlot, rec.duration, tz, state.anchor, state.prefs.use12h) +
+      ' <span class="muted">(' + tz.replace(/_/g, ' ') + ')</span>';
+    box.appendChild(verdict);
+
+    var why = document.createElement('p');
+    why.className = 'agent-because';
+    why.textContent = rec.because;
+    box.appendChild(why);
+
+    var lines = [];
+    if (rec.free.length) {
+      lines.push('<strong>Clear:</strong> ' + listNames(rec.free, true));
+    }
+    if (rec.stretching.length) {
+      lines.push('<strong>At a push:</strong> ' + listNames(rec.stretching, true) +
+        ' — worth asking before you send the invite.');
+    }
+    if (rec.missing.length) {
+      lines.push('<strong>Can\'t make it:</strong> ' + listNames(rec.missing, true) +
+        '. No half-hour reaches everyone, so this is the best of what is left.');
+    }
+    if (rec.waiting.length) {
+      lines.push('<strong>Not counted:</strong> ' + listNames(rec.waiting, true) +
+        ' — no week marked yet. Run this again once they answer.');
+    }
+    if (lines.length) {
+      var ul = document.createElement('ul');
+      ul.className = 'agent-lines';
+      lines.forEach(function (line) {
+        var li = document.createElement('li');
+        li.innerHTML = line;
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+
+    if (rec.alternatives.length) {
+      var alt = document.createElement('p');
+      alt.className = 'muted agent-alt';
+      alt.innerHTML = '<strong>Fallbacks:</strong> ' + rec.alternatives.map(function (w) {
+        return G.localWindowLabel(w.utcSlot, rec.duration, tz, state.anchor, state.prefs.use12h);
+      }).join(' · ');
+      box.appendChild(alt);
+    }
+  }
+
+  /* ─────────────────────── the rota ─────────────────────── */
+
+  // Who shares is settled by the circle's membership, not by a roll of the dice
+  // on the night, so every member's browser draws the same pairs with no server
+  // between them.
+
+  function renderRota() {
+    var list = els.rota;
+    if (!list) return;
+    list.textContent = '';
+    var members = state.group.members;
+
+    if (members.length < 2) {
+      els.rotaNote.textContent = 'Two people in the circle and the rota appears here.';
+      return;
+    }
+
+    var sessions = A.rota(members, 0, Math.min(6, members.length * 2));
+    var dates = I.sessionDates(state.group, state.anchor, sessions.length, viewerTz());
+
+    sessions.forEach(function (session, i) {
+      var li = document.createElement('li');
+      var when = document.createElement('span');
+      when.className = 'rota-when';
+      when.textContent = dates && dates[i] ? dates[i] : 'Session ' + (i + 1);
+      li.appendChild(when);
+
+      var who = document.createElement('span');
+      who.className = 'rota-who';
+      who.textContent = listNames(session.sharers, true);
+      li.appendChild(who);
+
+      list.appendChild(li);
+    });
+
+    var turns = Math.ceil(members.length / A.SHARERS_PER_SESSION);
+    els.rotaNote.textContent = members.length <= A.SHARERS_PER_SESSION
+      ? 'With ' + members.length + ' in the circle, everyone shares every time.'
+      : 'Everyone has shared after ' + turns + ' sessions, then it starts again in a new order.';
+  }
+
   /* ───────────────────────── render ───────────────────────── */
 
   function renderGroupViews() {
     renderShareLink();
     renderMembers();
     renderResponseSummary();
+    renderCapacityHint();
     updateMailButton();
     renderOverlapGrid();
     renderWindows();
+    renderAgentButton();
+    renderRota();
     renderInvite();
   }
 
@@ -1170,6 +1443,20 @@
     document.querySelectorAll('[data-fill]').forEach(function (btn) {
       btn.addEventListener('click', function () { applyFill(btn.dataset.fill); });
     });
+
+    els.calFile.addEventListener('change', function () {
+      handleCalendarFile(els.calFile.files && els.calFile.files[0]);
+    });
+    // Re-reading on an option change saves people hunting for the file again.
+    [els.calWeeks, els.calStart, els.calEnd, els.calAllDay].forEach(function (el) {
+      el.addEventListener('change', function () {
+        var file = els.calFile.files && els.calFile.files[0];
+        if (file) handleCalendarFile(file);
+      });
+    });
+    els.calClear.addEventListener('click', clearImported);
+
+    els.agentRun.addEventListener('click', runAgent);
 
     els.showAllHours.addEventListener('change', function () {
       state.prefs.allHours = els.showAllHours.checked;
@@ -1297,13 +1584,19 @@
       gDuration: $('g-duration'), gStart: $('g-start'), gLocation: $('g-location'),
       invitePreview: $('invite-preview'), downloadIcs: $('download-ics'),
       googleLink: $('google-link'), emailLink: $('email-link'), copySummary: $('copy-summary'),
-      inviteStatus: $('invite-status'), resetAll: $('reset-all')
+      inviteStatus: $('invite-status'), resetAll: $('reset-all'),
+      calFile: $('cal-file'), calWeeks: $('cal-weeks'), calStart: $('cal-start'),
+      calEnd: $('cal-end'), calAllDay: $('cal-allday'), calClear: $('cal-clear'),
+      calStatus: $('cal-status'), capacityHint: $('capacity-hint'),
+      agentRun: $('agent-run'), agentStatus: $('agent-status'), agentResult: $('agent-result'),
+      rota: $('rota'), rotaNote: $('rota-note')
     };
 
     loadPrefs();
     state.anchor = computeAnchor();
     updatePaintButtons();
     populateTimezones();
+    populateHourSelects();
     fillFormFromMe();
     syncGroupInputs();
     bindEvents();

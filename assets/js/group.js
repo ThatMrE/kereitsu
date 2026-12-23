@@ -36,7 +36,7 @@
     return {
       name: 'My Mastermind',
       cadence: 'weekly',
-      duration: 60,           // minutes
+      duration: 30,           // minutes — one question, two sharers, half an hour
       startDate: '',          // YYYY-MM-DD; blank = next occurrence
       chosenUtcSlot: null,    // index into the UTC week
       location: '',

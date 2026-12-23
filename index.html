@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kereitsu — start a mastermind circle</title>
-<meta name="description" content="Start a mastermind circle: find the hour you all share, pick a rhythm, send the invite.">
+<meta name="description" content="Start a mastermind circle: five people, thirty minutes, one question. Import your calendar, let the agent find the half-hour you all share, send the invite.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕸️</text></svg>">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
@@ -17,7 +17,7 @@
     <nav class="topnav">
       <a href="#what">The idea</a>
       <a href="#how">How it works</a>
-      <a href="#questions">Questions</a>
+      <a href="#questions">The session</a>
       <a href="#join">Join</a>
       <a href="#availability">Availability</a>
       <a href="#schedule">Schedule</a>
@@ -35,8 +35,8 @@
     <p class="eyebrow">Mastermind circles</p>
     <h1>The strongest structures are<br><em>woven</em>, not built alone.</h1>
     <p class="lede">
-      Find the hour your whole circle shares. Pick a rhythm. Leave with an invite that
-      repeats itself.
+      Five people. Thirty minutes. One question. Add your calendar, and the agent finds the
+      half-hour you all share — then sends an invite that repeats itself.
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#join">Start a circle</a>
@@ -46,6 +46,7 @@
       <li><strong>No accounts.</strong> It all stays in your browser.</li>
       <li><strong>No server.</strong> People join by link.</li>
       <li><strong>Real invites.</strong> They recur on their own.</li>
+      <li><strong>Your calendar stays yours.</strong> The <code>.ics</code> is read in this tab.</li>
     </ul>
   </div>
 </section>
@@ -76,7 +77,7 @@
           <dt>Keep the rhythm</dt>
           <dd>It happens whether or not anyone feels like it.</dd>
           <dt>Stay small</dt>
-          <dd>Four to eight people. Any more and it stops being a circle.</dd>
+          <dd>Five people at most. Any more and it stops being a circle.</dd>
           <dt>Think in years</dt>
           <dd>The compounding is the point.</dd>
         </dl>
@@ -87,8 +88,8 @@
       <article class="card">
         <h3>What a mastermind is</h3>
         <p>
-          Peers who meet on a fixed schedule to work on each other's real problems. One person
-          takes the hot seat. The rest ask questions before they give advice.
+          Peers who meet on a fixed schedule to work on each other's real problems. Two people
+          answer the question. The rest ask more questions before they give any advice.
         </p>
       </article>
       <article class="card">
@@ -101,8 +102,8 @@
       <article class="card">
         <h3>What good looks like</h3>
         <p>
-          Five people, ninety minutes, same slot every fortnight. And a rule that you say the
-          thing you'd rather not say out loud.
+          Five people, thirty minutes, same slot for years. One question, asked every time, and
+          a rule that you answer it with the thing you'd rather not say out loud.
         </p>
       </article>
     </div>
@@ -118,22 +119,22 @@
       <li>
         <span class="step-num">1</span>
         <h3>Sign up</h3>
-        <p>Your name, your timezone, what you're working on.</p>
+        <p>Your name, your timezone, and the one question. Add your calendar if you'd rather not paint a grid.</p>
       </li>
       <li>
         <span class="step-num">2</span>
-        <h3>Paint your week</h3>
-        <p>Drag across the hours you could actually hold.</p>
+        <h3>Check your week</h3>
+        <p>The import fills the grid in. Drag over anything it got wrong.</p>
       </li>
       <li>
         <span class="step-num">3</span>
         <h3>Share your link</h3>
-        <p>Send it to whoever's organising. The circle fills up.</p>
+        <p>Send it to whoever's organising. Up to five people, including them.</p>
       </li>
       <li>
         <span class="step-num">4</span>
-        <h3>Lock the rhythm</h3>
-        <p>Pick the overlap, pick a cadence, download the invite.</p>
+        <h3>Let the agent decide</h3>
+        <p>It reads all five schedules, picks the half-hour, and says weekly or monthly.</p>
       </li>
     </ol>
   </div>
@@ -142,40 +143,79 @@
 <!-- ───────────────────── questions ───────────────────── -->
 <section class="section" id="questions">
   <div class="wrap">
-    <p class="section-tag">03 — In the room</p>
-    <h2>What people actually ask</h2>
+    <p class="section-tag">03 — The session</p>
+    <h2>Thirty minutes. One question.</h2>
     <p class="section-lede">
-      Stuck on what to bring, or what to say when it's someone else's turn? Start here.
+      Five people at most, two of them sharing, and the same question every time. The
+      structure is the point: nobody has to decide what the meeting is for.
     </p>
+
+    <div class="panel one-question">
+      <p class="oq-label">The only question on the table</p>
+      <p class="oq">What are you struggling with right now?</p>
+      <p class="muted">
+        Not what you're working on. Not how it's going. What you're <em>stuck</em> on, this week.
+      </p>
+    </div>
+
+    <div class="runsheet">
+      <div class="run-step">
+        <span class="run-time">0:00</span>
+        <div>
+          <strong>Who's up</strong>
+          <p>Two names are drawn for every session. They were drawn when the circle was formed, so there's no volunteering and no hiding.</p>
+        </div>
+      </div>
+      <div class="run-step">
+        <span class="run-time">0:02</span>
+        <div>
+          <strong>First person — 12 minutes</strong>
+          <p>Five minutes to answer the question. Seven for the circle to work on it.</p>
+        </div>
+      </div>
+      <div class="run-step">
+        <span class="run-time">0:14</span>
+        <div>
+          <strong>Second person — 12 minutes</strong>
+          <p>Same split. The clock is not a suggestion.</p>
+        </div>
+      </div>
+      <div class="run-step">
+        <span class="run-time">0:26</span>
+        <div>
+          <strong>What you'll do</strong>
+          <p>Everyone names one thing they'll have done by the next session. Next session opens by asking whether they did it.</p>
+        </div>
+      </div>
+    </div>
 
     <div class="card-row">
       <article class="card">
-        <h3>Take to the hot seat</h3>
+        <h3>If you're the one sharing</h3>
         <ul class="qlist">
           <li>Here's the decision I keep putting off.</li>
           <li>I'm about to spend real money on this. Talk me out of it.</li>
           <li>This number is going the wrong way and I don't know why.</li>
           <li>I said I'd do something last time. I didn't. Here's why.</li>
           <li>I need to let someone go and I've been avoiding it.</li>
-          <li>What would I do if I weren't scared?</li>
         </ul>
       </article>
       <article class="card">
-        <h3>Ask before you advise</h3>
+        <h3>If you're listening — ask before you advise</h3>
         <ul class="qlist">
           <li>What have you already tried?</li>
           <li>What would have to be true for this to work?</li>
           <li>What are you actually afraid of here?</li>
           <li>If nothing changes, where are you in six months?</li>
-          <li>Is this your problem, or someone else's?</li>
           <li>What's the smallest version you could test this week?</li>
         </ul>
       </article>
     </div>
 
     <p class="muted closing-note">
-      Then close the same way every time: <strong>what are you doing before we next meet?</strong>
-      Next session starts by asking whether you did it.
+      <strong>Why two and not everyone?</strong> Five people each getting "a few minutes" is five
+      shallow conversations. Two people getting twelve is two useful ones — and over three
+      sessions everyone has had a turn.
     </p>
   </div>
 </section>
@@ -209,7 +249,7 @@
           <input type="text" id="f-focus" name="focus" placeholder="Seed-stage climate hardware">
         </label>
         <label class="field field-wide">
-          <span class="label">What you'd like help with</span>
+          <span class="label">What are you struggling with right now? <em>the only question</em></span>
           <textarea id="f-ask" name="ask" rows="3" placeholder="Hiring my first salesperson without becoming a sales manager."></textarea>
         </label>
       </div>
@@ -218,6 +258,59 @@
         <p class="form-status" id="signup-status" role="status"></p>
       </div>
     </form>
+
+    <div class="panel import-panel">
+      <div class="import-head">
+        <h3>Add your calendar</h3>
+        <p class="muted">
+          Optional, and the fastest way to fill in your week. Export your calendar as an
+          <code>.ics</code> file and drop it in. It is read here, in this tab — the file is never
+          uploaded, and the events in it are never shared with your circle. All anyone else sees is
+          which half-hours you are free.
+        </p>
+      </div>
+
+      <div class="import-controls">
+        <label class="field">
+          <span class="label">Calendar file</span>
+          <input type="file" id="cal-file" accept=".ics,text/calendar">
+          <span class="hint">Google Calendar: Settings &rarr; Import &amp; export &rarr; Export. Apple Calendar: File &rarr; Export. Outlook: File &rarr; Save Calendar.</span>
+        </label>
+        <div class="field-grid import-opts">
+          <label class="field">
+            <span class="label">Weeks to read</span>
+            <select id="cal-weeks">
+              <option value="2">Next 2 weeks</option>
+              <option value="4" selected>Next 4 weeks</option>
+              <option value="8">Next 8 weeks</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Earliest</span>
+            <select id="cal-start"></select>
+          </label>
+          <label class="field">
+            <span class="label">Latest</span>
+            <select id="cal-end"></select>
+          </label>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="cal-allday">
+          <span>Count all-day events as busy</span>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="cal-clear">Clear imported times</button>
+        <p class="form-status" id="cal-status" role="status"></p>
+      </div>
+
+      <p class="muted import-note">
+        A half-hour you are free in <strong>every</strong> week you imported is marked free. One you
+        are free in some weeks but not others is marked <em>at a push</em>. One you are always busy
+        is left blank. Paint over any of it on the grid below.
+      </p>
+    </div>
   </div>
 </section>
 
@@ -278,6 +371,10 @@
   <div class="wrap">
     <p class="section-tag">06 — The circle</p>
     <h2>Find the overlap</h2>
+    <p class="section-lede">
+      Five people, including you. Add everyone's link, then let the agent read the five schedules
+      and pick the half-hour.
+    </p>
 
     <div class="panel">
       <div class="field-grid">
@@ -307,6 +404,22 @@
       <p class="response-summary" id="response-summary" role="status"></p>
       <div class="members" id="members"></div>
       <button type="button" class="btn btn-ghost chase-btn" id="chase-waiting" hidden></button>
+      <p class="hint" id="capacity-hint"></p>
+    </div>
+
+    <div class="panel agent-panel" id="agent">
+      <div class="agent-head">
+        <h3>Let the agent pick the time</h3>
+        <p class="muted">
+          It reads every schedule in the circle, finds the half-hours you can all make, and says
+          whether this group can hold a weekly slot or should meet monthly. Thirty minutes either way.
+        </p>
+      </div>
+      <div class="send-row">
+        <button type="button" class="btn btn-primary" id="agent-run" disabled>Check the schedules</button>
+        <p class="form-status" id="agent-status" role="status"></p>
+      </div>
+      <div class="agent-result" id="agent-result" hidden></div>
     </div>
 
     <div class="panel">
@@ -369,9 +482,9 @@
         <label class="field">
           <span class="label">Session length</span>
           <select id="g-duration">
-            <option value="30">30 minutes</option>
+            <option value="30" selected>30 minutes</option>
             <option value="45">45 minutes</option>
-            <option value="60" selected>60 minutes</option>
+            <option value="60">60 minutes</option>
             <option value="90">90 minutes</option>
             <option value="120">2 hours</option>
           </select>
@@ -385,6 +498,17 @@
           <input type="text" id="g-location" placeholder="https://meet.example.com/circle">
         </label>
       </div>
+    </div>
+
+    <div class="panel rota-panel">
+      <h3>Who shares, and when</h3>
+      <p class="muted">
+        Two people every session, drawn from the circle. The draw is fixed by who is in the circle,
+        so everyone's copy of this page shows the same order — and nobody repeats until everyone
+        has had a turn.
+      </p>
+      <ol class="rota" id="rota"></ol>
+      <p class="hint" id="rota-note"></p>
     </div>
   </div>
 </section>
@@ -424,6 +548,31 @@
       <details>
         <summary>Do I need an account?</summary>
         <p>No. There's nothing to sign up for and nothing to log into.</p>
+      </details>
+      <details>
+        <summary>What happens to the calendar file I upload?</summary>
+        <p>
+          Nothing leaves the tab. The <em>.ics</em> is read by JavaScript running on your
+          machine, turned into the same free/busy grid you'd have painted by hand, and then
+          forgotten. Your event titles, guests and locations are never stored and never
+          travel in your share link &mdash; that carries only which half-hours you're free.
+        </p>
+      </details>
+      <details>
+        <summary>Why only five people?</summary>
+        <p>
+          Because two people share for twelve minutes each, and that doesn't fit into half
+          an hour with six. Five is also about where a circle stops being a conversation
+          and starts being an audience. If ten people want in, run two circles.
+        </p>
+      </details>
+      <details>
+        <summary>How does everyone agree on who's sharing, with no server?</summary>
+        <p>
+          The draw is computed, not rolled. It's seeded from the circle's own membership,
+          so every browser works out the same pairs independently &mdash; and it's a bag,
+          not a coin: nobody shares twice before everyone has shared once.
+        </p>
       </details>
       <details>
         <summary>Where does my data live?</summary>
@@ -495,6 +644,8 @@
 
 <script src="assets/js/time.js"></script>
 <script src="assets/js/group.js"></script>
+<script src="assets/js/calendar.js"></script>
+<script src="assets/js/agent.js"></script>
 <script src="assets/js/invite.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
