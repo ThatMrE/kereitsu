@@ -746,3 +746,10 @@ body.sheet-open { overflow: hidden; }
 .more[open] > summary::after { content: '\2013'; }
 .more > summary + * { margin-top: 12px; }
 .more .field-grid { margin-top: 12px; }
+
+/* ---------- connect a calendar ---------- */
+
+.connect-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.connect-row[hidden] { display: none; }
+.connect-row .form-status { flex: 1 1 100%; margin: 0; }
+@media (max-width: 420px) { .connect-row .btn { flex: 1 1 100%; } }

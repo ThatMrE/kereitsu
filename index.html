@@ -21,7 +21,11 @@
 <meta name="twitter:image" content="https://kereitsu.org/assets/og.png">
 <meta name="twitter:image:alt" content="Kereitsu — start a mastermind circle">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/styles.css?v=3">
+<!-- Google Calendar connect is offered only when this holds a real client ID.
+     See assets/js/gcal.js for how to make one. There is no secret here: a
+     browser token flow does not use one. -->
+<meta name="google-client-id" content="">
+<link rel="stylesheet" href="assets/css/styles.css?v=4">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -109,8 +113,14 @@
       </div>
 
       <div class="import-controls">
+        <div class="connect-row" id="connect-row" hidden>
+          <button type="button" class="btn btn-primary" id="gcal-connect">Connect Google Calendar</button>
+          <button type="button" class="btn btn-ghost" id="gcal-disconnect" hidden>Disconnect</button>
+          <p class="form-status" id="gcal-status" role="status"></p>
+        </div>
+
         <label class="field">
-          <span class="label">Calendar file</span>
+          <span class="label" id="cal-file-label">Calendar file</span>
           <input type="file" id="cal-file" accept=".ics,text/calendar">
         </label>
 
@@ -642,12 +652,13 @@
   </div>
 </footer>
 
-<script src="assets/js/time.js?v=3"></script>
-<script src="assets/js/group.js?v=3"></script>
-<script src="assets/js/steps.js?v=3"></script>
-<script src="assets/js/calendar.js?v=3"></script>
-<script src="assets/js/agent.js?v=3"></script>
-<script src="assets/js/invite.js?v=3"></script>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/time.js?v=4"></script>
+<script src="assets/js/group.js?v=4"></script>
+<script src="assets/js/steps.js?v=4"></script>
+<script src="assets/js/calendar.js?v=4"></script>
+<script src="assets/js/gcal.js?v=4"></script>
+<script src="assets/js/agent.js?v=4"></script>
+<script src="assets/js/invite.js?v=4"></script>
+<script src="assets/js/app.js?v=4"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@
   var I = global.KZInvite;
   var C = global.KZCalendar;
   var A = global.KZAgent;
+  var GC = global.KZGoogle;
   var S = global.KZSteps;
 
   var PREFS_KEY = 'kereitsu.prefs.v1';
@@ -1331,6 +1332,81 @@
     reader.readAsText(file);
   }
 
+  /* ─────────────────── Google Calendar ─────────────────── */
+
+  // Offered only when a client ID is configured. Without one the button is not
+  // there at all, rather than there and broken.
+  function setUpGoogle() {
+    if (!GC || !els.connectRow || !GC.isConfigured()) return;
+    els.connectRow.hidden = false;
+    els.calFileLabel.textContent = 'Or upload a calendar file';
+
+    els.gcalConnect.addEventListener('click', function () {
+      els.gcalConnect.disabled = true;
+      status(els.gcalStatus, 'Opening Google\u2026');
+      // connect() has to run inside the click, or the popup is blocked.
+      GC.connect()
+        .then(readGoogleCalendar)
+        .catch(function (err) { reportGoogleError(err); })
+        .then(function () { els.gcalConnect.disabled = false; });
+    });
+
+    els.gcalDisconnect.addEventListener('click', function () {
+      GC.disconnect();
+      els.gcalDisconnect.hidden = true;
+      els.gcalConnect.textContent = 'Connect Google Calendar';
+      status(els.gcalStatus, 'Disconnected. The hours you already marked are kept.');
+    });
+  }
+
+  function readGoogleCalendar() {
+    status(els.gcalStatus, 'Reading your calendar\u2026');
+    var tz = els.tz.value || T.localTimezone();
+    return GC.availability(tz, calendarOptions()).then(function (result) {
+      if (!result.ok) {
+        status(els.gcalStatus, 'Nothing in the next ' + calendarOptions().weeks +
+          ' weeks, so there is nothing to go on. Mark your week by hand instead.', true);
+        return;
+      }
+      applyImported(result, 'Google Calendar');
+      els.gcalDisconnect.hidden = false;
+      els.gcalConnect.textContent = 'Read it again';
+    });
+  }
+
+  function reportGoogleError(err) {
+    var reason = (err && err.message) || 'auth-failed';
+    if (reason === 'cancelled') { status(els.gcalStatus, ''); return; }
+    var words = {
+      'not-configured': 'Google isn\u2019t set up for this site yet. Upload a calendar file instead.',
+      'gis-blocked': 'Google\u2019s sign-in script didn\u2019t load \u2014 an extension may be blocking it. Upload a calendar file instead.',
+      'gis-unavailable': 'Google\u2019s sign-in script didn\u2019t load. Upload a calendar file instead.',
+      'token-expired': 'That connection expired. Connect again.',
+      'no-token': 'Google didn\u2019t grant access. Nothing has changed.'
+    };
+    status(els.gcalStatus, words[reason] ||
+      'Couldn\u2019t read your calendar. Upload a file instead.', true);
+  }
+
+  // One place where a read becomes your week, whichever way it arrived.
+  function applyImported(result, sourceLabel) {
+    state.myBits = T.bitsFromBase64(result.slots);
+    state.myTentative = T.bitsFromBase64(result.tentative);
+    var m = me();
+    if (m) syncMySlots();
+    renderAll();
+
+    var st = result.stats;
+    var where = m ? els.gcalStatus : els.gcalStatus;
+    if (!m) {
+      status(where, 'Read ' + st.events + ' events from ' + sourceLabel +
+        '. Go back a step, put your name in, and save to keep this.');
+      return;
+    }
+    status(where, 'Read ' + st.events + ' events across ' + st.weeks + ' weeks: ' +
+      st.freeHours + 'h free, ' + st.maybeHours + 'h at a push, between ' + st.window + '.');
+  }
+
   function clearImported() {
     state.myBits = T.emptyBitset();
     state.myTentative = T.emptyBitset();
@@ -1539,6 +1615,7 @@
       });
     });
     els.calClear.addEventListener('click', clearImported);
+    setUpGoogle();
 
     els.agentRun.addEventListener('click', runAgent);
 
@@ -1672,6 +1749,9 @@
       calFile: $('cal-file'), calWeeks: $('cal-weeks'), calStart: $('cal-start'),
       calEnd: $('cal-end'), calAllDay: $('cal-allday'), calClear: $('cal-clear'),
       calStatus: $('cal-status'), capacityHint: $('capacity-hint'),
+      connectRow: $('connect-row'), gcalConnect: $('gcal-connect'),
+      gcalDisconnect: $('gcal-disconnect'), gcalStatus: $('gcal-status'),
+      calFileLabel: $('cal-file-label'),
       agentRun: $('agent-run'), agentStatus: $('agent-status'), agentResult: $('agent-result'),
       rota: $('rota'), rotaNote: $('rota-note'),
       sheet: $('sheet'), openSheet: $('open-sheet'), closeSheet: $('close-sheet')

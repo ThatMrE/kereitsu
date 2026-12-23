@@ -128,6 +128,52 @@ Only half-hours inside the chosen day window (08:00–20:00 by default) are
 claimed at all, and all-day events are ignored unless you ask for them —
 a birthday is not a meeting.
 
+## Connecting a Google Calendar
+
+Off by default, and the site is unchanged until it is switched on. When it is,
+"Connect Google Calendar" sits beside the file upload and fills the same grid.
+
+It keeps the no-server promise. Google Identity Services hands a browser an
+access token directly, with **no client secret and nothing to exchange
+server-side** — see Google's [JavaScript quickstart][gq], which notes that
+client secrets are not used for Web applications. Events go Google &rarr; the
+tab, and what leaves the tab is still only which half-hours you are free. The
+honest change is that the page now talks to Google at all, which it did not
+before; the `.ics` upload stays for anyone who would rather it did not.
+
+[gq]: https://developers.google.com/workspace/calendar/api/quickstart/js
+
+To switch it on:
+
+1. In a Google Cloud project, enable the Google Calendar API.
+2. Create an OAuth client ID of type **Web application** and list the site's
+   origin (and `http://localhost:PORT` for local work) under *Authorized
+   JavaScript origins*. There is no secret to store.
+3. Put the ID in `index.html`:
+
+   ```html
+   <meta name="google-client-id" content="....apps.googleusercontent.com">
+   ```
+
+Until that holds an ID, `KZGoogle.isConfigured()` is false and the button is
+not rendered at all, rather than rendered and broken.
+
+Two things to know before turning it on. `calendar.readonly` is a **sensitive
+scope**, so until Google has verified the consent screen people see an
+unverified-app warning and the project is capped at about a hundred users. And
+tokens are short-lived with no refresh token, so people reconnect each session
+— which suits a calendar that is read once to fill a grid and then forgotten.
+
+Sending email is deliberately *not* done this way: Gmail's send scope is
+*restricted* and needs a third-party security assessment, which is out of
+proportion here. The invite still goes out through `mailto:`.
+
+Both ways in share everything downstream of parsing. `availabilityFrom` reads
+`.ics` text; `availabilityFromEvents` takes events that are already expanded,
+which is what the API returns with `singleEvents=true`. Google's items are
+mapped to the same event shape and nothing but their times is carried over —
+no title, no guests, no location.
+
 ## The agent
 
 `assets/js/agent.js` does two jobs, both deliberately deterministic.
@@ -191,6 +237,7 @@ assets/js/time.js       timezone maths, week slots, bitsets
 assets/js/group.js      group state, share links, overlap ranking
 assets/js/steps.js      the click-through: which step is showing
 assets/js/calendar.js   .ics parsing, recurrence expansion, availability
+assets/js/gcal.js       Google Calendar over OAuth, in the browser
 assets/js/agent.js      slot and cadence recommendation, the sharer rota
 assets/js/invite.js     .ics generation, RRULEs, Google Calendar links
 assets/js/app.js        UI wiring

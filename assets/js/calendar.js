@@ -376,13 +376,19 @@
 
   // Read a calendar export and hand back the two bitsets the rest of the app
   // already understands.
+  // The two ways in share everything downstream of parsing. A calendar read
+  // through an API arrives as events already, so it skips straight to here
+  // rather than being rendered back into .ics text to be parsed again.
   function availabilityFrom(text, tz, options) {
+    return availabilityFromEvents(parseIcs(text, tz), tz, options);
+  }
+
+  function availabilityFromEvents(events, tz, options) {
     var opts = {};
     for (var k in DEFAULTS) opts[k] = DEFAULTS[k];
     for (var o in (options || {})) if (options[o] != null) opts[o] = options[o];
 
-    var events = parseIcs(text, tz);
-    if (!events.length) {
+    if (!events || !events.length) {
       return { ok: false, reason: 'no-events', slots: '', tentative: '', stats: null };
     }
 
@@ -435,6 +441,7 @@
     parseIcs: parseIcs,
     expandEvent: expandEvent,
     busyProfile: busyProfile,
-    availabilityFrom: availabilityFrom
+    availabilityFrom: availabilityFrom,
+    availabilityFromEvents: availabilityFromEvents
   };
 })(typeof window !== 'undefined' ? window : globalThis);
