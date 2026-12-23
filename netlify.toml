@@ -10,3 +10,14 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# The assets default to four hours of cache, which is how a deploy that changes
+# index.html and its scripts together can reach a returning visitor as new
+# markup driven by old JavaScript. index.html already revalidates every time, so
+# have its assets do the same: for a handful of small files the cost is a 304,
+# and the alternative is a page that is wrong for four hours.
+[[headers]]
+  for = "/assets/*"
+
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
