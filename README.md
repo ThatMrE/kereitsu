@@ -1,5 +1,7 @@
 # Kereitsu
 
+Live at [kereitsu.org](https://kereitsu.org).
+
 A static site for starting and scheduling a mastermind circle. It covers the
 whole path from "we should do this" to a recurring event in everyone's
 calendar:
@@ -23,14 +25,18 @@ calendar:
 
 ## Running it
 
-There is no build step and no dependencies. Open `index.html`, or serve the
-directory:
+There is no build step and no dependencies. From this directory:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-It also works as-is on GitHub Pages or any static host.
+Then open [http://localhost:8000](http://localhost:8000). Opening `index.html`
+directly in a browser works too.
+
+The same files deploy as-is to Netlify, GitHub Pages, or any static host.
+`netlify.toml` only sets security headers. It does not change the publish
+directory or any redirects.
 
 ## How it works without a server
 
@@ -150,6 +156,9 @@ would do.
 
 ```
 index.html              markup for every section
+favicon.svg             tab icon
+netlify.toml            security headers
+assets/og.png           social share image
 assets/css/styles.css   all styling
 assets/js/time.js       timezone maths, week slots, bitsets
 assets/js/group.js      group state, share links, overlap ranking
@@ -170,3 +179,5 @@ global.window = global;
 KZAgent.rota(members, 0, 6);          // the next six sessions
 KZCalendar.availabilityFrom(ics, tz); // a week, read off a calendar
 ```
+
+Released under the [MIT license](LICENSE).

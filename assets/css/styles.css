@@ -9,6 +9,8 @@
   --line-soft: #1b1c33;
   --text: #e9ecf8;
   --muted: #9aa0be;
+  /* Secondary text and placeholders. Dimmer than --muted, still WCAG AA on the panels. */
+  --faint: #868eae;
   --accent: #38bdf8;
   --accent-deep: #0ea5e9;
   --accent-warm: #fbbf24;
@@ -105,8 +107,19 @@ a { color: var(--accent); }
 }
 .hero h1 em {
   font-style: normal;
+  color: var(--accent);
   background: linear-gradient(100deg, var(--accent), #a78bfa);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-background-clip: text; background-clip: text;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero h1 em { color: transparent; }
+}
+@media (forced-colors: active) {
+  .hero h1 em {
+    color: CanvasText;
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+  }
 }
 .lede { font-size: clamp(1rem, 2.1vw, 1.18rem); color: var(--muted); max-width: 62ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 40px; }
@@ -245,7 +258,7 @@ input[type="text"], input[type="email"], input[type="date"], select, textarea {
 }
 textarea { resize: vertical; }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
-input::placeholder, textarea::placeholder { color: #5a6086; }
+input::placeholder, textarea::placeholder { color: var(--faint); }
 input[readonly] { color: var(--muted); }
 select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
 
@@ -282,7 +295,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
   text-align: center; padding: 6px 0; letter-spacing: 0.04em; text-transform: uppercase;
 }
 .grid-time {
-  font-size: 0.7rem; color: #6b7196; text-align: right;
+  font-size: 0.7rem; color: var(--faint); text-align: right;
   padding-right: 8px; line-height: 1; align-self: center;
 }
 .grid-time.minor { opacity: 0; }
@@ -325,7 +338,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .readout-key { min-width: 76px; flex-shrink: 0; font-weight: 650; }
 .readout-row.state-2 .readout-key { color: var(--accent); }
 .readout-row.state-1 .readout-key { color: var(--accent-warm); }
-.readout-row.state-0 .readout-key { color: #6b7196; }
+.readout-row.state-0 .readout-key { color: var(--faint); }
 
 .window-push { color: var(--accent-warm); }
 
@@ -359,7 +372,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .member-ask { font-size: 0.84rem; color: #b8bed9; margin-top: 8px; font-style: italic; }
 .member-remove {
   position: absolute; top: 10px; right: 10px;
-  background: none; border: none; color: #5a6086; cursor: pointer;
+  background: none; border: none; color: var(--faint); cursor: pointer;
   font-size: 1.1rem; line-height: 1; padding: 4px;
 }
 .member-remove:hover { color: var(--danger); }
@@ -504,9 +517,10 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .import-panel { margin-top: 20px; }
 .import-head h3 { margin-bottom: 8px; }
 .import-head .muted { max-width: 66ch; font-size: 0.92rem; }
-.import-head code, .import-note code {
+code {
   background: var(--panel-2); border: 1px solid var(--line-soft);
   border-radius: 5px; padding: 1px 5px; font-size: 0.86em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 .import-controls { margin-top: 18px; display: grid; gap: 14px; }
 .import-opts { margin: 0; }
