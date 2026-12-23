@@ -267,8 +267,16 @@
       G.saveMyId(member.id);
     }
     persist();
-    status(els.signupStatus, 'Saved. Next: when are you free?');
     renderAll();
+    // Saving is how you finish this step, so take them to the next one rather
+    // than leaving them on a form they are done with. Only from the step the
+    // form lives on: saving from anywhere else is an edit, not a hand-off.
+    if (S && S.current() === 'you') {
+      S.go('week');
+      status(els.calStatus, 'Saved. Now: when are you free?');
+    } else {
+      status(els.signupStatus, 'Saved.');
+    }
   }
 
   function syncMySlots() {
